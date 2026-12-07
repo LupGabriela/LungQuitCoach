@@ -13,7 +13,7 @@ fictional cases and public, de-identified images.
 | Explanation pipeline: markers → verifier → one retry → fixed template | `app/explain/` | done (LLM client for Ollama included; not run in CI) |
 | Chest X-ray scores (TorchXRayVision DenseNet-121 "all") | `app/imaging/xray.py` | done, optional dependency |
 | REST API (`/health`, `/risk`, `/explain`, `/xray`, `/visual`) | `app/main.py` | done |
-| 3D lung illustration stages (thesis plan 8.5.2): start from smoking history or spirometry, pace per scenario | `app/visual/lung_stage.py` | done, unit-tested |
+| 3D lung illustration on the Fleischner emphysema scale: start grade from COPDGene data, evidence-based pace per scenario (see `docs/3d-stage-evidence.md`) | `app/visual/lung_stage.py` | done, unit-tested; 3D shapes still to be matched to the grades |
 | 3D viewer (three.js): scenario compare, year slider, slideshow, PNG/WebM export with burned-in label | `app/static/viewer/` | done (procedural lung model) |
 | GLB builder with illustrative morph targets: procedural / public-CT masks (TotalSegmentator) / OBJ | `tools/lung3d/` | done; CT route tested on synthetic masks only |
 | Case-study experiments E1, E4, E5 | `experiments/` | done on initial data |

@@ -8,8 +8,9 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.schemas import Questionnaire, Spirometry
-from app.visual.lung_stage import (build_visual, gold_grade, morph_weights, pace_years,
-                                   start_stage, stage_at)
+from app.visual.lung_stage import (COPDGENE_COUNTS, GRADE_RATE, build_visual, distribution,
+                                   gold_grade, grade_at, grade_rate, group_counts, median_grade,
+                                   morph_weights, stage_from_grade, start_grade)
 
 client = TestClient(app)
 VIEWER = Path(__file__).resolve().parents[1] / "app" / "static" / "viewer"
@@ -22,12 +23,32 @@ def q(**kw):
     return Questionnaire(**d)
 
 
-def test_start_stage_from_questionnaire():
-    assert start_stage(q(cigs_per_day=10, smoking_years=10)) == (0.0, "questionnaire")  # 5 pack-years
-    assert start_stage(q(cigs_per_day=20, smoking_years=20))[0] == 1.0                 # 20 pack-years
-    assert start_stage(q(cigs_per_day=5, smoking_years=5, copd=True))[0] == 1.0
+def test_copdgene_table_matches_the_paper_totals():
+    # El Kaddouri et al. 2021, Table 2: column totals and 4166 participants
+    assert group_counts(tuple(COPDGENE_COUNTS)) == (1641, 771, 812, 547, 290, 105)
+    assert sum(group_counts(tuple(COPDGENE_COUNTS))) == 4166
+    assert sum(group_counts(("GOLD1", "GOLD2", "GOLD3", "GOLD4"))) == 1655   # COPD group
+    # 44 % of GOLD 0 smokers have trace or worse emphysema
+    assert 1 - distribution(group_counts(("GOLD0",)))["absent"] == pytest.approx(0.441, abs=0.001)
+
+
+@pytest.mark.parametrize("rows,median", [(("GOLD0",), 0), (("PRISm",), 1), (("GOLD1",), 2),
+                                         (("GOLD2",), 2), (("GOLD3",), 3), (("GOLD4",), 4)])
+def test_median_grade_per_gold_group(rows, median):
+    assert median_grade(group_counts(rows)) == median
+
+
+def test_median_grade_edge_cases():
+    assert median_grade((1, 1)) == 0          # exactly 50 % reached at grade 0
+    assert median_grade((0, 0, 0, 0, 0, 3)) == 5
+
+
+def test_start_grade_from_questionnaire():
+    assert start_grade(q(cigs_per_day=10, smoking_years=10)) == (0.0, "questionnaire_low_exposure")
+    assert start_grade(q(cigs_per_day=20, smoking_years=10)) == (1.0, "questionnaire")   # 10 pack-years
+    assert start_grade(q(cigs_per_day=5, smoking_years=5, copd=True)) == (2.0, "questionnaire_copd")
     # without a lung-function test the picture never starts above "mild"
-    assert start_stage(q(cigs_per_day=60, smoking_years=50, copd=True))[0] == 1.0
+    assert start_grade(q(cigs_per_day=60, smoking_years=50, copd=True))[0] == 2.0
 
 
 @pytest.mark.parametrize("ratio,pct,grade", [(0.75, 40, None), (0.65, 85, 1), (0.65, 80, 1),
@@ -37,33 +58,56 @@ def test_gold_grades(ratio, pct, grade):
     assert gold_grade(Spirometry(fev1_fvc=ratio, fev1_pct_predicted=pct)) == grade
 
 
-def test_spirometry_overrides_questionnaire_and_gold4_maps_to_3():
+def test_spirometry_overrides_questionnaire():
     sp = Spirometry(fev1_fvc=0.5, fev1_pct_predicted=25)
-    assert start_stage(q(spirometry=sp)) == (3.0, "spirometry_gold_4")
-    no_obs = Spirometry(fev1_fvc=0.8, fev1_pct_predicted=95)
-    assert start_stage(q(spirometry=no_obs))[0] == 0.0
+    assert start_grade(q(spirometry=sp)) == (4.0, "spirometry_gold_4")
+    assert start_grade(q(spirometry=Spirometry(fev1_fvc=0.8, fev1_pct_predicted=95))) == \
+        (0.0, "spirometry_no_obstruction")
+    assert start_grade(q(spirometry=Spirometry(fev1_fvc=0.8, fev1_pct_predicted=70))) == \
+        (1.0, "spirometry_prism")
 
 
-def test_pace_and_cap():
-    assert pace_years(q(), "continue") == 5 and pace_years(q(), "increase") == 5
-    assert pace_years(q(), "quit_now") == 10
+def test_pace_follows_the_evidence():
+    # cohort average must reproduce 0.26 grades per 5 years with 49 % current smokers
+    avg = 0.49 * GRADE_RATE["continue"] + 0.51 * GRADE_RATE["quit_now"]
+    assert avg * 5 == pytest.approx(0.26)
+    assert GRADE_RATE["continue"] == pytest.approx(2 * GRADE_RATE["quit_now"])
+    assert grade_rate(q(), "increase") == grade_rate(q(), "continue")
     former = q(smoking_status="former", quit_years=5)
-    assert pace_years(former, "increase") is None and pace_years(former, "continue") == 10
-    assert stage_at(1.0, 5, 5) == 2.0 and stage_at(2.5, 7, 5) == 3.0
+    assert grade_rate(former, "increase") is None
+    assert grade_rate(former, "continue") == GRADE_RATE["quit_now"]
+
+
+def test_grade_is_capped_never_negative_and_maps_to_stage():
+    assert grade_at(4.9, 50, 0.07) == 5.0
+    assert grade_at(2.0, 0, 0.07) == 2.0
     with pytest.raises(ValueError):
-        stage_at(0, -1, 5)
+        grade_at(0, -1, 0.07)
+    assert stage_from_grade(0) == 0 and stage_from_grade(5) == 3
 
 
 def test_basis_text_for_spirometry():
     v = build_visual(q(spirometry=Spirometry(fev1_fvc=0.6, fev1_pct_predicted=60)))
     assert v["start_basis_text"] == "lung-function test (GOLD grade 2)"
+    assert v["start_grade"] == 2.0 and v["start_group_distribution"]["mild"] == 0.259
 
 
 def test_quitting_never_shows_more_damage_than_continuing():
     v = build_visual(q(), years=tuple(range(8)))
     for a, b in zip(v["scenarios"]["quit_now"]["points"], v["scenarios"]["continue"]["points"]):
-        assert a["stage"] <= b["stage"]
-    assert v["scenarios"]["continue"]["points"][0]["stage"] == v["start_stage"]
+        assert a["grade"] <= b["grade"] and a["stage"] <= b["stage"]
+    assert v["scenarios"]["continue"]["points"][0]["grade"] == v["start_grade"]
+    grades = [p["grade"] for p in v["scenarios"]["quit_now"]["points"]]
+    assert grades == sorted(grades)          # the grade never goes down
+
+
+def test_points_carry_grade_names_and_evidence_flags():
+    v = build_visual(q())
+    p0 = v["scenarios"]["continue"]["points"][0]
+    assert p0["fleischner"] == "trace" and p0["grade_name"] == "very slight"
+    assert v["within_evidence_range"] is True and len(v["sources"]) >= 4
+    young = build_visual(q(age=30, cigs_per_day=5, smoking_years=5))
+    assert young["within_evidence_range"] is False and young["start_group_distribution"] is None
 
 
 def test_morph_weights_are_cumulative_increments():
@@ -85,7 +129,8 @@ def test_visual_endpoint_labels_and_romanian():
     former = client.post("/visual", json=dict(body, smoking_status="former", quit_years=3)).json()
     assert set(former["scenarios"]) == {"quit_now"}
     assert former["scenarios"]["quit_now"]["label"] == "If you stay smoke-free"
-    assert "GOLD" not in v["start_basis_text"] and "20 pack-years" in v["start_basis_text"]
+    assert "GOLD" not in v["start_basis_text"] and "10 or more pack-years" in v["start_basis_text"]
+    assert ro["grade_names"][0] == "fără afectare vizibilă"
 
 
 def test_visual_endpoint_rejects_bad_spirometry():

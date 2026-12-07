@@ -165,6 +165,12 @@ function stageAt(scn, t) {
   const i = Math.min(Math.floor(t), pts.length - 2), f = t - i;
   return pts[i].stage + (pts[i + 1].stage - pts[i].stage) * Math.min(Math.max(f, 0), 1);
 }
+// Fleischner grade (0-5) at a fractional year, same interpolation
+function gradeAt(scn, t) {
+  const pts = visual.scenarios[scn].points;
+  const i = Math.min(Math.floor(t), pts.length - 2), f = t - i;
+  return pts[i].grade + (pts[i + 1].grade - pts[i].grade) * Math.min(Math.max(f, 0), 1);
+}
 const clamp01 = (x) => Math.min(Math.max(x, 0), 1);
 
 function update() {
@@ -179,19 +185,20 @@ function update() {
       });
       m.material.color.copy(HEALTHY).lerp(SEVERE, s / visual.max_stage);
     }
-    labels.push(`<div><b>${visual.scenarios[c.scenario].label}</b><br>${stageName(s)}</div>`);
+    labels.push(`<div><b>${visual.scenarios[c.scenario].label}</b><br>${gradeName(gradeAt(c.scenario, year))}</div>`);
   }
   document.getElementById('labels').innerHTML = compare ? labels.join('') : '';
   document.getElementById('yearText').textContent = year.toFixed(1).replace('.0', '');
-  const s = stageAt(current, year);
+  const g = gradeAt(current, year);
   document.getElementById('stageText').textContent = compare ? '' :
-    `${visual.scenarios[current].label}: illustration stage ${s.toFixed(1)} of 3 (${stageName(s)})`;
+    `${visual.scenarios[current].label}: ${gradeName(g)} (` +
+    (visual.language === 'ro' ? 'grad Fleischner' : 'Fleischner grade') + ` ${g.toFixed(1)} / 5)`;
   showNumbers();
 }
 
-function stageName(s) {
-  const names = visual.language === 'ro' ? ['sănătos', 'ușor', 'moderat', 'sever'] : ['healthy', 'mild', 'moderate', 'severe'];
-  return names[Math.min(Math.floor(s + 1e-9), 3)];
+// plain-language name of the Fleischner grade (names come from the server)
+function gradeName(g) {
+  return visual.grade_names[Math.min(Math.floor(g + 1e-9), visual.grade_names.length - 1)];
 }
 
 // "The numbers come first": show the risk model's numbers above the picture.
@@ -285,7 +292,7 @@ function composite() {
   g.fillText(visual ? visual.watermark : 'ILLUSTRATION - NOT A PREDICTION', out.width / 2, fs + 10);
   g.font = `${Math.round(fs * 0.75)}px system-ui, sans-serif`; g.fillStyle = '#1f2328';
   const cap = compare ? `All choices, ${year.toFixed(1)} years from now` :
-    `${visual.scenarios[current].label}, ${year.toFixed(1)} years from now: ${stageName(stageAt(current, year))}`;
+    `${visual.scenarios[current].label}, ${year.toFixed(1)} years from now: ${gradeName(gradeAt(current, year))}`;
   g.fillText(cap, out.width / 2, src.height + 28);
   g.fillStyle = '#5b6370';
   g.fillText('Artistic illustration, not a picture of your own lungs. Research prototype.', out.width / 2, src.height + 56);
