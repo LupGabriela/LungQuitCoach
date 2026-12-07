@@ -5,18 +5,27 @@ import io
 import os
 import time
 
+from pathlib import Path
+
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
 from .explain.llm_client import OllamaLLM
 from .explain.pipeline import explain
 from .imaging import xray
 from .result import build_result
 from .schemas import ExplainRequest, Questionnaire, XrayInfo
+from .visual.lung_stage import build_visual
 
 AI_NOTICE = ("This explanation was written by an AI system from your numbers and checked "
              "automatically. It is not a diagnosis.")
 
-app = FastAPI(title="Lung Health & Quit Coach (research prototype)", version="0.1.0")
+app = FastAPI(title="Lung Health & Quit Coach (research prototype)", version="0.2.0")
+
+VIEWER_DIR = Path(__file__).parent / "static" / "viewer"
+# 3D lung illustration viewer (plain HTML + three.js, served from the same origin)
+app.mount("/viewer", StaticFiles(directory=VIEWER_DIR, html=True), name="viewer")
 
 
 def _llm():
@@ -35,6 +44,19 @@ def health() -> dict:
 @app.post("/risk")
 def risk(q: Questionnaire) -> dict:
     return build_result(q)
+
+
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    return RedirectResponse("/viewer/")
+
+
+@app.post("/visual")
+def visual(q: Questionnaire) -> dict:
+    """Stages for the 3D lung ILLUSTRATION (not a prediction), one per year 0-7.
+    Uses only the smoking history and the optional lung-function test; the risk
+    number and the X-ray are not used (thesis plan 8.5.2)."""
+    return build_visual(q, years=tuple(range(0, 8)))
 
 
 @app.post("/explain")

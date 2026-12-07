@@ -32,3 +32,6 @@ jobs:
           for i in $(seq 1 20); do curl -fs http://localhost:8000/health && break; sleep 1; done
           curl -fs -X POST http://localhost:8000/risk -H "Content-Type: application/json" \
             -d '{"age":62,"education":4,"bmi":27,"smoking_status":"former","cigs_per_day":80,"smoking_years":27,"quit_years":10}'
+          curl -fs -X POST http://localhost:8000/visual -H "Content-Type: application/json" \
+            -d '{"age":58,"education":4,"bmi":27,"smoking_status":"current","cigs_per_day":20,"smoking_years":35}'
+          curl -fs http://localhost:8000/viewer/ > /dev/null

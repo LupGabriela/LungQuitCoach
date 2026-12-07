@@ -1,4 +1,4 @@
-# Lung Health & Quit Coach — research prototype (Lab 5–8 subset)
+# Lung Health & Quit Coach — research prototype (Lab 5–8 subset + 3D illustration)
 
 Bachelor thesis prototype, Babeș-Bolyai University, Faculty of Mathematics and Computer Science.
 **Research prototype, not a medical device. It gives no diagnosis.** It is tested only on
@@ -13,7 +13,10 @@ fictional cases and public, de-identified images.
 | Structured result (data contract) | `app/schemas.py`, `app/result.py` | done |
 | Explanation pipeline: markers → verifier → one retry → fixed template | `app/explain/` | done (LLM client for Ollama included; not run in CI) |
 | Chest X-ray scores (TorchXRayVision DenseNet-121 "all") | `app/imaging/xray.py` | done, optional dependency |
-| REST API (`/health`, `/risk`, `/explain`, `/xray`) | `app/main.py` | done |
+| REST API (`/health`, `/risk`, `/explain`, `/xray`, `/visual`) | `app/main.py` | done |
+| 3D lung illustration stages (thesis plan 8.5.2): start from smoking history or spirometry, pace per scenario | `app/visual/lung_stage.py` | done, unit-tested |
+| 3D viewer (three.js): scenario compare, year slider, slideshow, PNG/WebM export with burned-in label | `app/static/viewer/` | done (procedural lung model) |
+| GLB builder with illustrative morph targets: procedural / public-CT masks (TotalSegmentator) / OBJ | `tools/lung3d/` | done; CT route tested on synthetic masks only |
 | Case-study experiments E1, E4, E5 | `experiments/` | done on initial data |
 
 ## Run locally (Windows + WSL2, Linux or macOS)
@@ -21,8 +24,9 @@ fictional cases and public, de-identified images.
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
-python -m pytest                                         # 56 tests
-uvicorn app.main:app --reload                            # open http://localhost:8000/docs
+python -m pytest                                         # 76 tests
+uvicorn app.main:app --reload                            # API docs: http://localhost:8000/docs
+                                                         # 3D viewer: http://localhost:8000/viewer/
 ```
 
 Optional X-ray module (CPU only):
@@ -51,6 +55,13 @@ The two X-ray images used in E4 are NIH ChestX-ray14 images shipped in the Torch
 repository's `tests/` folder (`00000001_000.png`, `00027426_000.png`). Copy them into
 `experiments/data/` (this folder is not committed).
 
+## 3D lung illustration
+
+The viewer shows an **illustration, not a prediction**: no validated model predicts what a
+person's lungs will look like. Why OsiriX, X-ray-to-3D and generated "future" images were not
+used, with sources: `docs/3d-visual-feasibility.md`. How to build a lung model from a public
+CT: `tools/lung3d/README.md`.
+
 ## Docker
 
 ```bash
@@ -76,7 +87,9 @@ Docker image and smoke-tests the container.
 ## Licences of reused material
 
 - TorchXRayVision: Apache-2.0 (main library; model weights have their own terms).
-- BodyParts3D (planned 3D lung model): CC BY 4.0, credit "BodyParts3D, © The Database Center for
+- three.js r187 (vendored in `app/static/viewer/libs/`): MIT, see `THREE_LICENSE.txt`.
+- TotalSegmentator (optional, for the CT-based lung model): Apache-2.0; LIDC-IDRI data: CC BY 3.0.
+- BodyParts3D (optional 3D lung model): CC BY 4.0, credit "BodyParts3D, © The Database Center for
   Life Science licensed under CC Attribution 4.0 International".
 
 ## AI assistance

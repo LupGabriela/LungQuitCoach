@@ -1,0 +1,6 @@
+# Optional: build the 3D lung GLB (tools/lung3d). Not needed to run the API.
+numpy==2.5.5
+scipy==1.18.1
+scikit-image==0.26.0
+trimesh==5.2.1
+nibabel==5.5.0

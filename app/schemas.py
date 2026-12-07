@@ -13,6 +13,13 @@ Race = Literal["white", "black", "hispanic", "asian",
                "american_indian_alaska_native", "native_hawaiian_pacific_islander"]
 
 
+class Spirometry(BaseModel):
+    """Optional lung-function test, used ONLY for the starting stage of the 3D
+    illustration (never for the risk number)."""
+    fev1_fvc: float = Field(gt=0.2, lt=1.0, description="post-bronchodilator FEV1/FVC ratio")
+    fev1_pct_predicted: float = Field(gt=5, lt=160, description="FEV1, % of predicted")
+
+
 class Questionnaire(BaseModel):
     age: float = Field(ge=18, le=100)
     race: Race = "white"
@@ -26,6 +33,7 @@ class Questionnaire(BaseModel):
     smoking_years: float = Field(ge=0, le=90)
     quit_years: float = Field(default=0, ge=0, le=90)
     language: Literal["en", "ro"] = "en"
+    spirometry: Spirometry | None = None
 
     @model_validator(mode="after")
     def _check(self) -> "Questionnaire":
