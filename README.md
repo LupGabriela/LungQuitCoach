@@ -1,6 +1,5 @@
-# Lung Health & Quit Coach — research prototype (Lab 5–8 subset + 3D illustration)
+# Lung Health & Quit Coach - research prototype (works + 3D illustration)
 
-Bachelor thesis prototype, Babeș-Bolyai University, Faculty of Mathematics and Computer Science.
 **Research prototype, not a medical device. It gives no diagnosis.** It is tested only on
 fictional cases and public, de-identified images.
 
@@ -95,7 +94,7 @@ Docker image and smoke-tests the container.
 ## AI assistance
 
 This project was developed with the help of Claude, an AI assistant made by Anthropic. It was used
-to write and test code, run the experiments, check sources and draft the Lab 5–8 report, under my
+to write and test code, run the experiments, check sources, under my
 direction. All experiment numbers in the report come from the code and result files in this
 repository, and every source was checked against an official or primary page (see
 `docs/source-check/`).
