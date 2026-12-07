@@ -1,5 +1,5 @@
-"""Experiment E1 (case study, small scale): how well does the verifier detect
-deliberate errors, compared with a simple number-matching check?
+"""Experiment E1 (small case study): how well does the verifier detect deliberate
+errors, compared with a simple number-matching baseline?
 
 Run:  python -m experiments.e1_verifier --n 100 --seed 2026 --tag run3_v21
 Writes experiments/results/e1_<tag>_texts.csv and e1_<tag>_summary.json
@@ -32,7 +32,7 @@ EXPECTED_RULE = {"number": "R1_number", "period": "R2_period", "unit": "R3_unit"
 
 
 def _finding_ok(op, result) -> bool:
-    """Skip a finding injection whose term IS in the flagged list (then it is no error)."""
+    """False if the injected finding is in the flagged list (then it is not an error)."""
     if op[0] != "append":
         return True
     flagged = " ".join(result["xray"]["flagged"]).lower()
@@ -41,6 +41,7 @@ def _finding_ok(op, result) -> bool:
 
 
 def ci(x: list[int]) -> list[float]:
+    """95% bootstrap CI of the mean, with a fixed seed so runs repeat."""
     arr = np.array(x, dtype=float)
     if arr.min() == arr.max():
         return [float(arr.mean()), float(arr.mean())]

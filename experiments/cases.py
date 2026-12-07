@@ -1,7 +1,7 @@
-"""Generator of FICTIONAL cases (no real people). Seeded, so runs are reproducible.
+"""Seeded generator of FICTIONAL cases (no real people).
 
-Value ranges are design choices for testing; they cover people inside and outside
-the 55-74 age range in which PLCOm2012 was developed.
+Value ranges are design choices; ages go inside and outside the 55-74 range
+in which PLCOm2012 was developed.
 """
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""3D lung illustration: staging rules (thesis plan 8.5.2), API, GLB builder, viewer files."""
+"""3D lung illustration: staging rules, API, GLB builder, viewer files."""
 import json
 import struct
 from pathlib import Path

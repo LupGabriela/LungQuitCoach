@@ -1,30 +1,19 @@
 """Build the 3D lung GLB used by the viewer (app/static/viewer).
 
-Three sources of the base lung shape, same output:
+Base lung shape, from one of three sources:
+  procedural  synthetic lungs made in code (default; no download, no licence)
+  masks       NIfTI lung masks from a public CT, e.g. TotalSegmentator output
+              (see tools/lung3d/README.md)
+  obj         an existing mesh, e.g. the BodyParts3D lungs (CC BY 4.0, credit required)
 
-  procedural  a simple synthetic lung pair made in code (default; no download,
-              no licence question; good enough for development and the demo)
-  masks       lung masks from a real public CT, e.g. TotalSegmentator output
-              (lung_upper_lobe_left.nii.gz, ...). Run TotalSegmentator on a
-              GPU notebook (see tools/lung3d/README.md), then build here.
-  obj         an existing mesh, e.g. the BodyParts3D right/left lung OBJ
-              (CC BY 4.0, credit required).
+Three morph targets are then added (stage_mild, stage_moderate, stage_severe).
+Each is an increment on the previous one, so the viewer sets
+weight_i = clamp(s - i, 0, 1) for a stage s in [0, 3] (app/visual/lung_stage.py).
+The shapes (over-inflation, flatter diaphragm, upper-zone bulges) are artistic,
+loosely based on textbook signs of emphysema. They are NOT measurements and NOT a prediction.
 
-The script then adds three ILLUSTRATIVE morph targets (stage_mild,
-stage_moderate, stage_severe). Each target is an increment on the previous one,
-so the viewer sets weight_i = clamp(s - i, 0, 1) for a stage s in [0, 3]
-(app/visual/lung_stage.py).
-
-What the morph targets do (artistic choices loosely based on textbook signs of
-emphysema; they are NOT measurements and NOT a prediction):
-  * over-inflation: the lung grows a little, mostly downwards and forwards;
-  * flatter diaphragm: the concave base is pushed down and flattened;
-  * bulges in the upper part of the lung (smoking-related centrilobular
-    emphysema is usually worse in the upper zones).
-
-Axes of the output (glTF is Y-up, metres):
-  +X = patient's left, +Y = up (superior), +Z = front (anterior).
-  From NIfTI RAS+ (x right, y anterior, z superior): (x, y, z) -> (-x, z, y).
+Output axes (glTF is Y-up, metres): +X = patient's left, +Y = up, +Z = front.
+From NIfTI RAS+ (x right, y anterior, z superior): (x, y, z) -> (-x, z, y).
 
 Usage:
   python -m tools.lung3d.build_glb --out app/static/viewer/models/lungs.glb
@@ -45,7 +34,7 @@ MORPH_NAMES = ("stage_mild", "stage_moderate", "stage_severe")
 SEED = 2026
 
 
-# ----------------------------------------------------------------------------- meshes
+# --- meshes
 @dataclass
 class Part:
     name: str
@@ -87,7 +76,6 @@ def procedural_parts(step_mm: float = 4.0) -> list[Part]:
         # horizontal radii shrink towards the apex (rounded cone)
         a = 62.0 * np.sqrt(np.clip(1.0 - h ** 2.2, 0.0, 1.0)) + 4.0   # left-right
         b = 88.0 * np.sqrt(np.clip(1.0 - h ** 2.6, 0.0, 1.0)) + 4.0   # front-back
-        # flatter medial side (mediastinum): shift the centre outwards near the middle
         dx = (X - cx) / a
         dz = (Z + 8.0) / b
         inside = 1.0 - (dx ** 2 + dz ** 2)
@@ -137,6 +125,8 @@ def _airways() -> Part:
 def mask_parts(masks_dir: Path, step: int = 2) -> list[Part]:
     """Lungs from NIfTI masks (e.g. TotalSegmentator). One mesh per side."""
     import nibabel as nib
+    from scipy.ndimage import gaussian_filter
+    from skimage.measure import marching_cubes
     groups = {
         "right_lung": ["lung_upper_lobe_right", "lung_middle_lobe_right", "lung_lower_lobe_right"],
         "left_lung": ["lung_upper_lobe_left", "lung_lower_lobe_left"],
@@ -153,10 +143,7 @@ def mask_parts(masks_dir: Path, step: int = 2) -> list[Part]:
             vol = data if vol is None else (vol | data)
             aff = img.affine
         vol = vol[::step, ::step, ::step].astype(np.float32)
-        vol = np.pad(vol, 1)
-        from scipy.ndimage import gaussian_filter
-        vol = gaussian_filter(vol, 1.0)
-        from skimage.measure import marching_cubes
+        vol = gaussian_filter(np.pad(vol, 1), 1.0)
         v, f, _, _ = marching_cubes(vol, level=0.5)
         v = (v - 1) * step
         ras = (aff[:3, :3] @ v.T).T + aff[:3, 3]           # mm, RAS+
@@ -186,7 +173,7 @@ def _center(parts: list[Part]) -> None:
         p.vertices = p.vertices - c
 
 
-# ----------------------------------------------------------------------------- morphs
+# --- morph targets
 def vertex_normals(v: np.ndarray, f: np.ndarray) -> np.ndarray:
     fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
     n = np.zeros_like(v)
@@ -241,7 +228,7 @@ def add_morphs(p: Part) -> tuple[list[np.ndarray], list[np.ndarray]]:
     return dpos, dnor
 
 
-# ----------------------------------------------------------------------------- GLB writer
+# --- GLB writer
 def write_glb(parts: list[Part], out: Path, extras: dict) -> dict:
     """Minimal glTF 2.0 binary writer: one node + mesh per part, morph targets with
     extras.targetNames (read by three.js GLTFLoader for morphTargetDictionary)."""

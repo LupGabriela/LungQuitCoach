@@ -1,56 +1,29 @@
-"""Illustration stage for the 3D lung (thesis plan, section 8.5.2), version 2.
+"""Stage of the 3D lung illustration (version 2). Full evidence: docs/3d-stage-evidence.md.
 
-The 3D lung is an ILLUSTRATION, not a prediction. No validated model predicts what a
-person's lungs will look like. Version 2 ties every number the viewer uses to a
-published source, so the picture is "evidence-anchored" instead of artistic only.
+ILLUSTRATION, not a prediction: no validated model predicts how a person's lungs
+will look. The patient's X-ray and risk number are not used here.
 
-1. Scale: the Fleischner grade of centrilobular emphysema on CT
-   g in [0, 5]: 0 absent, 1 trace, 2 mild, 3 moderate, 4 confluent, 5 advanced destructive.
-   Grades: Lynch et al., "CT-Definable Subtypes of COPD: A Statement of the Fleischner
-   Society", Radiology 2015;277:192-205. Integer scores 0-5 as in Oh et al., Radiology
-   2022;304:672-679. Mild = scattered lucencies, about 0.5 % of the upper lung zone;
-   moderate = more than 5 % of the upper zone; confluent = lucencies merge, no extensive
-   hyperexpansion; advanced destructive = lobular hyperexpansion, distorted architecture.
-   Smoking-related centrilobular emphysema is usually worse in the upper zones.
-
-2. Starting grade g0 = the MEDIAN grade of COPDGene smokers in the same group.
-   Counts: El Kaddouri et al., Radiology 2021;298:441-449, Table 2 (4166 current and
-   former smokers, >= 10 pack-years, visual Fleischner scores). The medians are COMPUTED
-   from the counts below, so the rule can be checked and re-run.
-   * lung-function test given: group = GOLD 0, PRISm or GOLD 1-4;
-   * questionnaire only, COPD reported: group = GOLD 1-4 together;
-   * questionnaire only, >= 10 pack-years: group = all 4166 smokers (spirometry unknown,
-     and many smokers have undiagnosed COPD);
-   * questionnaire only, < 10 pack-years: below the studied range -> 0 (absent), flagged.
-   GOLD and visual emphysema agree only loosely: 44 % of GOLD 0 smokers in this table
-   have trace or worse emphysema. The full distribution is returned with the picture.
-
-3. Pace: average grades gained per year.
-   Oh et al. 2022 (COPDGene, 5056 smokers): 26 % rose by at least one Fleischner grade
-   in 5 years, mostly by one grade. We read this as 0.26 grades per 5 years for the
-   whole cohort (a slight underestimate, since a few rose by two grades). Continuing
-   smokers are given twice the rate of quitters, following the FEV1 decline of 62 vs
-   31 mL/year in the Lung Health Study (Scanlon et al., AJRCCM 2000). With 49 % current
-   smokers in COPDGene (Radiology 2023;307:e222786) this gives the rates below.
-   The grade never goes down: lost lung tissue does not come back (Fletcher & Peto,
-   BMJ 1977).
-
-4. Mapping to the current 3D model: visual stage s = g * 3/5 drives the three morph
-   targets (stage_mild, stage_moderate, stage_severe). The morph SHAPES are still the
-   version-1 artistic shapes; matching them to the grade features is the next step.
-
-The patient's X-ray and risk number are NOT used here.
+* Scale: Fleischner grade of centrilobular emphysema, 0 absent .. 5 advanced
+  destructive (Lynch et al., Radiology 2015; 0-5 scores as in Oh et al., Radiology 2022).
+* Start grade: median grade of the matching COPDGene group (El Kaddouri et al.,
+  Radiology 2021, Table 2), computed from the counts below. Under 10 pack-years is
+  outside the studied range: grade 0, flagged.
+* Pace: 26 % of smokers rose one grade in 5 years (Oh 2022), read as a cohort average
+  of 0.26 grades / 5 years. Split 2:1 continue:quit (FEV1 decline 62 vs 31 mL/year,
+  Lung Health Study, Scanlon et al. 2000), with 49 % current smokers in COPDGene.
+* The grade never goes down: lost lung tissue does not come back (Fletcher & Peto, BMJ 1977).
+* Viewer: stage = grade * 3/5 drives the three morph targets. The morph shapes are
+  still artistic; only their amount follows the grade.
 """
 from __future__ import annotations
 
 from ..schemas import Questionnaire, Spirometry
 
-# ----------------------------------------------------------------------------- evidence
 GRADES = ("absent", "trace", "mild", "moderate", "confluent", "advanced_destructive")
 MAX_GRADE = 5.0
 
-# El Kaddouri et al., Radiology 2021, Table 2: participants per GOLD group (rows) and
-# visual grade (columns: absent, trace, mild, moderate, confluent, advanced destructive).
+# El Kaddouri et al., Radiology 2021, Table 2: smokers per GOLD group (rows) and
+# visual grade (columns in GRADES order).
 COPDGENE_COUNTS = {
     "PRISm": (247, 132, 80, 31, 5, 0),
     "GOLD0": (1126, 408, 347, 119, 15, 1),
@@ -67,17 +40,16 @@ COHORT_GRADE_GAIN_5Y = 0.26
 CURRENT_SMOKER_SHARE = 0.49   # COPDGene 10-year study, Radiology 2023
 SMOKING_RATE_FACTOR = 2.0     # Lung Health Study: 62 vs 31 mL/year FEV1 decline
 
-_former = COHORT_GRADE_GAIN_5Y / (CURRENT_SMOKER_SHARE * SMOKING_RATE_FACTOR
-                                  + (1 - CURRENT_SMOKER_SHARE)) / 5.0
+# Solve cohort = share * 2r + (1 - share) * r for the quitter rate r (grades per year).
+FORMER_SMOKER_RATE = COHORT_GRADE_GAIN_5Y / (CURRENT_SMOKER_SHARE * SMOKING_RATE_FACTOR
+                                             + (1 - CURRENT_SMOKER_SHARE)) / 5.0
 GRADE_RATE = {                 # grades per year
-    "continue": SMOKING_RATE_FACTOR * _former,
-    "increase": SMOKING_RATE_FACTOR * _former,   # DESIGN CHOICE: no source for faster
-    "quit_now": _former,
+    "continue": SMOKING_RATE_FACTOR * FORMER_SMOKER_RATE,
+    "increase": SMOKING_RATE_FACTOR * FORMER_SMOKER_RATE,   # design choice: no source for faster
+    "quit_now": FORMER_SMOKER_RATE,
 }
-FORMER_SMOKER_RATE = _former
 
-# ----------------------------------------------------------------------------- viewer
-MAX_STAGE = 3.0
+MAX_STAGE = 3.0               # one stage per morph target
 YEARS = (0, 3, 5, 7)
 MORPH_TARGETS = ("stage_mild", "stage_moderate", "stage_severe")
 
@@ -117,7 +89,6 @@ BASIS_TEXT = {
 }
 
 
-# ----------------------------------------------------------------------------- rules
 def basis_text(basis: str, lang: str) -> str:
     if basis.startswith("spirometry_gold_"):
         return BASIS_TEXT[lang]["spirometry_gold"].format(g=basis.rsplit("_", 1)[1])
@@ -178,7 +149,7 @@ def evidence_group(q: Questionnaire) -> tuple[tuple[str, ...] | None, str]:
 
 
 def start_grade(q: Questionnaire) -> tuple[float, str]:
-    """Return (g0, basis). basis says which rule was used, for the UI and the thesis."""
+    """Return (g0, basis); basis names the rule used and is shown in the UI."""
     rows, basis = evidence_group(q)
     if rows is None:
         return 0.0, basis

@@ -98,7 +98,6 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const API = '';                 // same origin as the FastAPI app
 const ORDER = ['quit_now', 'continue', 'increase'];
 // Colour shift with the stage: a DESIGN CHOICE for the illustration, not a tissue colour.
 const HEALTHY = new THREE.Color(0.93, 0.62, 0.62), SEVERE = new THREE.Color(0.52, 0.44, 0.42);
@@ -159,19 +158,16 @@ function layout() {
   update();
 }
 
-// stage at a (possibly fractional) year: linear between the server's yearly points
-function stageAt(scn, t) {
-  const pts = visual.scenarios[scn].points;
-  const i = Math.min(Math.floor(t), pts.length - 2), f = t - i;
-  return pts[i].stage + (pts[i + 1].stage - pts[i].stage) * Math.min(Math.max(f, 0), 1);
-}
-// Fleischner grade (0-5) at a fractional year, same interpolation
-function gradeAt(scn, t) {
-  const pts = visual.scenarios[scn].points;
-  const i = Math.min(Math.floor(t), pts.length - 2), f = t - i;
-  return pts[i].grade + (pts[i + 1].grade - pts[i].grade) * Math.min(Math.max(f, 0), 1);
-}
 const clamp01 = (x) => Math.min(Math.max(x, 0), 1);
+
+// 'stage' or 'grade' at slider value t, linear between server points pts[i] and pts[i + 1]
+function pointAt(scn, t, field) {
+  const pts = visual.scenarios[scn].points;
+  const i = Math.min(Math.floor(t), pts.length - 2);
+  return pts[i][field] + (pts[i + 1][field] - pts[i][field]) * clamp01(t - i);
+}
+const stageAt = (scn, t) => pointAt(scn, t, 'stage');
+const gradeAt = (scn, t) => pointAt(scn, t, 'grade');
 
 function update() {
   if (!visual) return;
@@ -241,7 +237,7 @@ function readForm() {
 }
 
 async function post(path, body) {
-  const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.detail ? JSON.stringify(d.detail) : r.statusText); }
   return r.json();
 }
@@ -322,9 +318,9 @@ renderer.setAnimationLoop(() => {
   controls.update(); renderer.render(scene, camera);
   if (recording) composite();
 });
-// small hook for tools/lung3d/export_frames.py (thesis figures and slides)
+// used by tools/lung3d/export_frames.py to export figures
 window.__viewer = {
-  get visual() { return visual; }, get copies() { return copies; },
+  get visual() { return visual; },
   setYear: (y) => { year = y; slider.value = y; update(); },
   setScenario: (n, cmp = false) => { current = n; compare = cmp; scenarioButtons(); layout(); },
   snapshot: () => { renderer.render(scene, camera); composite(); return out.toDataURL('image/png'); },

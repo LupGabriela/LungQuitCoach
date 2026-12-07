@@ -4,7 +4,7 @@ The viewer (`app/static/viewer/`, opened at http://localhost:8000/viewer/) loads
 `app/static/viewer/models/lungs.glb`. That file has two lung meshes with three
 **illustrative** morph targets (`stage_mild`, `stage_moderate`, `stage_severe`) and a
 simple airway tree. The API endpoint `POST /visual` decides which stage to show
-(`app/visual/lung_stage.py`, thesis plan 8.5.2).
+(`app/visual/lung_stage.py`).
 
 ```bash
 pip install -r requirements-3d.txt
@@ -32,9 +32,9 @@ artistic, not anatomical data. Use it for development and as a fallback in the d
                   lung_middle_lobe_right lung_lower_lobe_right trachea
    ```
    `--fast` uses the 3 mm model. The TotalSegmentator README quotes about 70 s on CPU for a
-   large CT with a fast multi-option command; the 3D Slicer extension page says about 1 minute in fast mode and
-   40-50 minutes at full resolution without a GPU. So a CPU-only laptop is enough; Colab or
-   Kaggle is optional.
+   large CT (fast model plus other options); the 3D Slicer extension page says about
+   1 minute in fast mode and 40-50 minutes at full resolution without a GPU. A CPU-only
+   laptop is enough; Colab or Kaggle is optional.
 3. Build the GLB (same morph targets as option A):
    ```bash
    python -m tools.lung3d.build_glb --source masks --masks-dir seg --out app/static/viewer/models/lungs.glb \
@@ -45,9 +45,9 @@ artistic, not anatomical data. Use it for development and as a fallback in the d
    Radiology: Artificial Intelligence 2023, doi:10.1148/ryai.230024) and nnU-Net, as the
    TotalSegmentator README asks.
 
-Tested here: the `masks` route on a synthetic NIfTI (orientation checked: the right lung
-ends up on the patient's right). Not tested here: a real TotalSegmentator output, because
-this sandbox cannot download a CT. Run the notebook once and look at the result.
+The `masks` route was tested only on a synthetic NIfTI (orientation checked: the right lung
+ends up on the patient's right), not yet on a real TotalSegmentator output. Run the notebook
+once and check the result.
 
 ## Option C: BodyParts3D meshes (CC BY 4.0)
 
@@ -67,7 +67,7 @@ pip install playwright && python -m playwright install chromium
 python -m tools.lung3d.export_frames --out figures/lung3d    # terminal 2
 ```
 
-This writes PNGs for each scenario at years 0, 3, 5, 7, plus "compare" frames. The viewer
+This writes one PNG per scenario at years 0, 3, 5, 7, plus "compare" frames. The viewer
 also has "Save image" and "Record slideshow" (a WebM video, years 0 to 7 in 8 seconds).
 Every export has the burned-in label "ILLUSTRATION - NOT A PREDICTION".
 

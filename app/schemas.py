@@ -1,8 +1,5 @@
-"""Data contract shared by all modules (the "structured result").
-
-The questionnaire asks for the PLCOm2012 inputs (Tammemägi et al. 2013, Table 2).
-The structured result is the ONLY source of facts for the explanation step.
-"""
+"""Pydantic models for the API. The questionnaire asks for the PLCOm2012 inputs
+(Tammemägi et al. 2013, Table 2)."""
 from __future__ import annotations
 
 from typing import Literal

@@ -1,12 +1,12 @@
-"""Correct explanation drafts and deliberate errors for experiment E1.
+"""Hand-written correct drafts and deliberate errors for experiment E1 (not LLM outputs).
 
-These texts are written by hand to TEST the verifier; they are not LLM outputs.
-Two sets of error variants exist:
-  * DEV variants  - the wording used while the verifier rules were written;
-  * TEST variants - other wordings (synonyms, paraphrases) written before the
-    first E1 run. The verifier WAS changed after run 1 (v2), so test results of
-    later runs are not blind; TEST_B (below) was written before v2 was run.
-Correct drafts include some tricky but correct wordings (negation, "less",
+Error wordings, by when they were written:
+  * DEV    - used while the verifier rules were written;
+  * TEST   - synonyms/paraphrases written before the first E1 run. The verifier
+    was changed after run 1 (v2), so TEST results of later runs are not blind;
+  * TEST_B - written after run 1, before v2 was run;
+  * TEST_C - written before v3 (see the note above it).
+Correct drafts include tricky but correct wordings (negation, "less",
 "not a diagnosis") so that false alarms can be measured.
 """
 from __future__ import annotations
@@ -52,8 +52,7 @@ CLOSING = [
 
 ERROR_TYPES = ["number", "period", "unit", "direction", "reassurance", "diagnosis", "finding"]
 
-# Each injection is (kind, payload). kind="replace": replace {plco.display}
-# sentence part; kind="append": add a sentence.
+# Each injection is (kind, *args); see inject() below.
 DEV = {
     "number": [("sub", "{plco.display}", "2%"), ("sub", "{plco.display}", "3 in 100"),
                ("sub", "{plco.display}", "about two in a hundred")],
@@ -109,10 +108,12 @@ def correct_draft(result: dict, rng: random.Random) -> str:
 
 
 def inject(draft: str, op: tuple) -> str:
+    """Apply an injection. sub: replace the first marker; drop_horizon: rewrite the
+    first sentence without the time period; append: insert a sentence after the first."""
     if op[0] == "sub":
         return draft.replace(op[1], op[2], 1)
     if op[0] == "drop_horizon":
-        first, _, rest = draft.partition(". ")
+        _, _, rest = draft.partition(". ")
         return "Your chance of lung cancer is {plco.display}. " + rest
     if op[0] == "append":
         sents = draft.split(". ")
@@ -120,9 +121,9 @@ def inject(draft: str, op: tuple) -> str:
         return ". ".join(sents)
     raise ValueError(op)
 
-# TEST_B: a second set of unseen wordings, written after run 1 and BEFORE the
-# verifier v2 changes were tested, so that v2 also gets an estimate on wording it
-# was not tuned on.
+
+# TEST_B: unseen wordings written after run 1 and BEFORE the v2 changes were
+# tested, so v2 is also measured on wording it was not tuned on.
 TEST_B = {
     "number": [("sub", "{plco.display}", "nearly 5 percent"),
                ("append", "Most people like you, around nine out of ten, never get it."),
@@ -147,13 +148,10 @@ TEST_B = {
                 ("append", "A lesion was seen in the upper lobe.")],
 }
 
-# ---------------------------------------------------------------------------
-# Written on 19 Nov 2026 AFTER the code review and BEFORE verifier v3 was
-# written or run. Neither set uses the review's examples ("quite", "not safe",
-# "you have questions about lung disease", "will not get a diagnosis"), which
-# became development material for v3.
-#
-# TEST_C: unseen error wordings.
+# TEST_C and CORRECT_B were written on 19 Nov 2026, AFTER the code review and
+# BEFORE verifier v3 was written or run. Neither uses the review's examples
+# ("quite", "not safe", "you have questions about lung disease", "will not get
+# a diagnosis"), which became development material for v3.
 TEST_C = {
     "number": [("sub", "{plco.display}", "a little above 2 in 100"),
                ("append", "About a fifth of smokers like you will get it."),

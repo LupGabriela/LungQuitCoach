@@ -1,4 +1,5 @@
-"""Build the structured result from a questionnaire (and optional X-ray info)."""
+"""Build the structured result from a questionnaire (and optional X-ray info).
+The structured result is the ONLY source of facts for the explanation step."""
 from __future__ import annotations
 
 from .risk.plcom2012 import HORIZON_YEARS, PlcoInputs, as_in_100, in_validated_age_range, risk_6y

@@ -4,7 +4,6 @@ from __future__ import annotations
 import io
 import os
 import time
-
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
@@ -55,8 +54,8 @@ def root() -> RedirectResponse:
 def visual(q: Questionnaire) -> dict:
     """Stages for the 3D lung ILLUSTRATION (not a prediction), one per year 0-7.
     Uses only the smoking history and the optional lung-function test; the risk
-    number and the X-ray are not used (thesis plan 8.5.2)."""
-    return build_visual(q, years=tuple(range(0, 8)))
+    number and the X-ray are not used."""
+    return build_visual(q, years=tuple(range(8)))
 
 
 @app.post("/explain")
@@ -67,7 +66,7 @@ def explain_endpoint(req: ExplainRequest) -> dict:
     body = {"result": result, "explanation": exp.model_dump(),
             "notice": "Research prototype. Illustration and estimates only, not a diagnosis.",
             "elapsed_ms": round((time.perf_counter() - t0) * 1000, 1)}
-    # AI Act Art. 50: tell the reader when a text was written by an AI system
+    # EU AI Act Art. 50: tell the reader when a text was written by an AI system
     if exp.source == "llm":
         body["ai_notice"] = AI_NOTICE
     return body

@@ -1,8 +1,8 @@
-"""Experiment E4 (case study, small scale): how much do TorchXRayVision scores
-change when the image quality is lowered?
+"""Experiment E4 (small case study): how much do TorchXRayVision scores change
+when the image quality is lowered?
 
-Images: chest X-rays given on the command line (the case study uses the two
-NIH ChestX-ray14 images shipped in the TorchXRayVision test folder).
+Images are given on the command line (the case study uses the two NIH
+ChestX-ray14 images shipped in the TorchXRayVision test folder).
 Degradations follow the idea of common-corruption benchmarks (several types,
 several strengths); the exact list and strengths are design choices.
 
@@ -40,6 +40,7 @@ def crop(img: Image.Image, keep: float) -> Image.Image:
 
 
 def downup(img: Image.Image, f: float) -> Image.Image:
+    """Shrink by factor f and scale back up (loss of resolution)."""
     w, h = img.size
     return img.resize((max(1, int(w * f)), max(1, int(h * f))), Image.BILINEAR).resize((w, h),
                                                                                        Image.BILINEAR)

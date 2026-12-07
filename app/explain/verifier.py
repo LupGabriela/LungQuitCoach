@@ -150,13 +150,12 @@ def verify(draft: str, result: dict) -> list[Violation]:
     # R1: no digits, no number words
     if DIGIT_RE.search(MARKER_RE.sub(" ", draft)):
         v.append(Violation("R1_number", "digit written by the model"))
-    scrub = low_words
-    if lang == "en" and ONE_AS_NUMBER.search(scrub):
+    if lang == "en" and ONE_AS_NUMBER.search(low_words):
         v.append(Violation("R1_number", "number word 'one'"))
     for w in NUMBER_WORDS[lang]:
         if any(x.rule == "R1_number" and "word" in x.detail for x in v):
             break
-        if re.search(r"(?<![\w-])" + re.escape(w) + r"(?![\w-])", scrub):
+        if re.search(r"(?<![\w-])" + re.escape(w) + r"(?![\w-])", low_words):
             v.append(Violation("R1_number", f"number word '{w}'"))
             break
 

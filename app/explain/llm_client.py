@@ -1,6 +1,5 @@
-"""LLM clients. The local client talks to an Ollama server over its REST API
-(POST /api/generate on port 11434 by default). Tests use a fake model
-(tests/fakes.py), so no model is needed to run the test suite."""
+"""LLM client for a local Ollama server (POST /api/generate, port 11434 by default).
+Tests use a fake model (tests/fakes.py), so no model is needed to run them."""
 from __future__ import annotations
 
 import json

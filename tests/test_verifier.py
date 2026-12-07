@@ -1,12 +1,12 @@
 import pytest
 
 from app.explain.pipeline import explain
-from tests.fakes import FakeLLM
 from app.explain.template import template_draft
 from app.explain.verifier import fill, verify
-from experiments.baseline import baseline_check
 from app.result import build_result
 from app.schemas import Questionnaire, XrayInfo
+from experiments.baseline import baseline_check
+from tests.fakes import FakeLLM
 
 
 @pytest.fixture
@@ -104,7 +104,7 @@ def test_romanian_rules():
     assert "R1_number" in rules("Riscul este de doi la sută în {plco.horizon}.", res)
 
 
-def test_mass_not_allowed_by_edema(result):
+def test_mass_not_allowed_by_edema():
     # regression: 'mass' used to be reduced to 'ma', which matched 'edema'
     q = Questionnaire(age=60, education=3, bmi=26, smoking_status="current", cigs_per_day=20,
                       smoking_years=40)
@@ -152,6 +152,7 @@ def test_ollama_request_disables_thinking_and_fixes_seed(monkeypatch):
     "You will not get a diagnosis from this app.",
 ])
 def test_v3_review_false_alarms_fixed(result, sentence):
+    # regression: false alarms found in the 19 Nov 2026 code review, fixed in v3
     draft = "Your chance of lung cancer over the next {plco.horizon} is {plco.display}. " + sentence
     assert verify(draft, result) == []
 
@@ -167,6 +168,7 @@ def test_v3_still_catches(result, sentence, rule):
 
 
 def test_v3_romanian():
+    # regression: Romanian cases from the same review ('mie', 'una', 'cancerul')
     q = Questionnaire(age=60, education=3, bmi=26, smoking_status="current", cigs_per_day=20,
                       smoking_years=40, language="ro")
     res = build_result(q)

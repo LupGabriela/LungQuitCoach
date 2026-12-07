@@ -3,6 +3,7 @@ of the fallback template texts (English only; textstat has no validated
 Romanian formula).
 
 Run: python -m experiments.e5_timing --n 100
+Writes experiments/results/e5_summary.json
 """
 from __future__ import annotations
 

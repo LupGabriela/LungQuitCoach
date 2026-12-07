@@ -3,7 +3,7 @@
 **Research prototype, not a medical device. It gives no diagnosis.** It is tested only on
 fictional cases and public, de-identified images.
 
-## What this subset does
+## What the prototype does
 
 | Module | File | Status |
 |---|---|---|
@@ -23,7 +23,7 @@ fictional cases and public, de-identified images.
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
-python -m pytest                                         # 76 tests
+python -m pytest                                         # 86 tests
 uvicorn app.main:app --reload                            # API docs: http://localhost:8000/docs
                                                          # 3D viewer: http://localhost:8000/viewer/
 ```
@@ -93,8 +93,7 @@ Docker image and smoke-tests the container.
 
 ## AI assistance
 
-This project was developed with the help of Claude, an AI assistant made by Anthropic. It was used
-to write and test code, run the experiments, check sources, under my
-direction. All experiment numbers in the report come from the code and result files in this
-repository, and every source was checked against an official or primary page (see
-`docs/source-check/`).
+This project was developed with the help of Claude, an AI assistant made by Anthropic. It was used,
+under my direction, to write and test code, run the experiments and check sources. All experiment
+numbers in the thesis come from the code and result files in this repository, and every source was
+checked against an official or primary page (see `docs/source-check/`).

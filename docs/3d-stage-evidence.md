@@ -37,7 +37,7 @@ stores the table and computes the medians.
 | questionnaire, >= 10 pack-years | all | 4166 | 1 trace | 61 % |
 | questionnaire, < 10 pack-years | outside the study | - | 0 absent (flagged) | - |
 
-Important for the thesis: spirometry and CT agree only loosely (44 % of smokers with
+Note: spirometry and CT agree only loosely (44 % of smokers with
 normal spirometry have visible emphysema). The median is a typical value for the group,
 not a personal estimate. The API returns the whole distribution (`start_group_distribution`)
 and a flag `within_evidence_range` (age 45-80 and at least 10 pack-years, the COPDGene range).

@@ -1,6 +1,6 @@
-# 08 – Independent check of the Lab 5–8 report (/home/claude/lab58/report.txt)
+# 08 – Independent check of the applied-part report
 
-Checked 18 Nov 2026 against the evidence files only: research notes 01–07, the experiment outputs in `lung-quit-coach/experiments/results/`, the code, `git log`, `lab34.txt` and `refs.js`. No web access was used.
+Checked 18 Nov 2026 against the evidence files only: research notes 01–07, the experiment outputs in `lung-quit-coach/experiments/results/`, the code, `git log`, the thesis plan and `refs.js`. No web access was used.
 
 Commands that were run:
 - `python -m pytest --collect-only -q`: 42 tests (test_api 4, test_plcom2012 10, test_scenarios 5, test_verifier 23). `python -m pytest -q`: 42 passed.
@@ -15,8 +15,8 @@ Reference numbers were mapped to the alphabetical list printed at the end of the
 
 ## A. ERROR items (wrong, or not backed by the evidence)
 
-1. **"What this lab delivers", row 4: "Git repository with 15 commits"; Ch. 5 table row 15 "Add Lab 5–8 report"; "All 15 commits were made on 18 November 2026".**
-   Problem: the repository has 14 commits, and there is no commit "Add Lab 5–8 report".
+1. **"What this part delivers", row 4: "Git repository with 15 commits"; Ch. 5 table row 15 "Add the applied-part report"; "All 15 commits were made on 18 November 2026".**
+   Problem: the repository has 14 commits, and there is no commit "Add the applied-part report".
    Evidence: `git -C lung-quit-coach log --oneline` lists 14 commits, from 0998864 to c6d74a6. The last one is "Add README with run, experiment and deployment instructions".
    Fix: say 14 commits and drop row 15, or commit the report first and then keep 15.
 
@@ -42,7 +42,7 @@ Reference numbers were mapped to the alphabetical list printed at the end of the
 
 6. **Section 1.4.5 (E3 design): "each participant reads four fixed fictional cases, each with a different explanation type (checked LLM text; template with an icon array; and, if possible, unrestricted LLM text) … With four positions, the number of participants must be a multiple of four, so the target is 32 or 36". The same logic appears in Appendix A ("so that the 4×4 Latin square is balanced").**
    Problem: this is internally inconsistent. Only 2–3 explanation types (conditions) are listed, so four cases cannot each get a different type. A balanced Latin square is built over conditions, not cases. With 3 conditions (odd), a balanced design needs 6 orders, so N should be a multiple of 6. With 2 conditions, N should be a multiple of 2. The "multiple of four" rule holds only for 4 conditions.
-   Evidence: report lines 98 and 206; 05_eval_methods.md §6 (Acheson: "each condition is immediately preceded once by all other conditions"; its note assumes 4 conditions); lab34.txt §3.2.2 item 6 ("each explanation type, each on a different fictional case (4 fixed cases …)").
+   Evidence: report lines 98 and 206; 05_eval_methods.md §6 (Acheson: "each condition is immediately preceded once by all other conditions"; its note assumes 4 conditions); thesis plan §3.2.2 item 6 ("each explanation type, each on a different fictional case (4 fixed cases …)").
    Fix: either define a fourth condition (e.g. template without icon array, or a numbers-only text), or decouple cases from conditions: counterbalance the condition order with a Latin square over 3 conditions and the case–condition pairing separately. Then restate N.
 
 7. **Section 1.5 (E3 row) "The standard used by decision aids such as shouldiscreen.com [23]"; Section 3.2 shouldiscreen row "… benefits and harms with icon arrays; evaluated with 60 smokers … [23]"; Section 3.3 Comprehension row "Decision aid with icon arrays improved knowledge [23]".**
@@ -50,12 +50,12 @@ Reference numbers were mapped to the alphabetical list printed at the end of the
    Evidence: 06_llm_related_work.md H1 (Reported results; "Related protocol … benefits as icon arrays").
    Fix: add the 2014 protocol as a reference and cite it for "icon arrays", keeping [23] for the evaluation results. Otherwise drop "with icon arrays" from the [23] claims.
 
-8. **Appendix A, three rows that do not match the Lab 3–4 text.**
-   - "Smokerface trial [31]: Say 'no statistically significant reduction' (p = 0.228), not 'did not reduce'". Lab 3–4 never says "did not reduce". It says "did not significantly reduce smoking" (lab34.txt §3.1.4 and §4.1 table).
-   - "PLCOm2012 cohort [25]: The 36,286 development cohort and the NLST AUC 0.701 are in the Methods/Results, not the abstract". Lab 3–4 does not mention 36,286 or 0.701 anywhere.
-   - "Cancer statistics: The IARC fact sheet for Romania now online is GLOBOCAN 2024". Lab 3–4 contains no cancer statistics and no IARC citation.
-   Problem: these present corrections to statements the earlier document does not contain. They come from the research notes (01 §3, 03 §D), not from Lab 3–4.
-   Fix: delete these three rows, or retitle the appendix "Corrections to Lab 3–4 and to the working notes". The Smokerface row could become "add p = 0.228 and the NNT-93 caveat".
+8. **Appendix A, three rows that do not match the thesis plan text.**
+   - "Smokerface trial [31]: Say 'no statistically significant reduction' (p = 0.228), not 'did not reduce'". The thesis plan never says "did not reduce". It says "did not significantly reduce smoking" (thesis plan §3.1.4 and §4.1 table).
+   - "PLCOm2012 cohort [25]: The 36,286 development cohort and the NLST AUC 0.701 are in the Methods/Results, not the abstract". The thesis plan does not mention 36,286 or 0.701 anywhere.
+   - "Cancer statistics: The IARC fact sheet for Romania now online is GLOBOCAN 2024". The thesis plan contains no cancer statistics and no IARC citation.
+   Problem: these present corrections to statements the earlier document does not contain. They come from the research notes (01 §3, 03 §D), not from the thesis plan.
+   Fix: delete these three rows, or retitle the appendix "Corrections to the thesis plan and to the working notes". The Smokerface row could become "add p = 0.228 and the NNT-93 caveat".
 
 ---
 
@@ -108,8 +108,8 @@ Reference numbers were mapped to the alphabetical list printed at the end of the
 31. **Section 3.3, Comprehension row ("non-inferiority") vs Section 1.4.5 (Wilcoxon signed-rank).** A non-inferiority claim needs a pre-specified margin and a one-sided test or CI. Neither is defined. Fix: state the margin and the test, or call it "at least as well as (no significant difference)" and acknowledge the limitation.
 
 32. **Appendix A completeness and numbering.**
-    - It uses Lab 3–4 reference numbers ([13] Lu, [32] Zech, [17] Parkes …), which clash with the new list ([13] = Faul, [32] = Min, [17] = Jeblick). Write "Lab 3–4 ref. [13]".
-    - It omits two changes from Lab 3–4: RQ2 went from "understand … better than a good template" (lab34 §4.3) to "at least as well as", and the group went from 937 (lab34 header) to 934/2.
+    - It uses the thesis plan reference numbers ([13] Lu, [32] Zech, [17] Parkes …), which clash with the new list ([13] = Faul, [32] = Min, [17] = Jeblick). Write "thesis plan ref. [13]".
+    - It omits two changes from the thesis plan: RQ2 went from "understand … better than a good template" (thesis plan §4.3) to "at least as well as", and the group went from 937 (thesis plan header) to 934/2.
 
 33. **References list.**
     - The alphabetical order is visibly broken in two places. [24] "Parliament of Romania …" is sorted under the hidden key "Lege", between Lau and Lewis. [29] "Institutul de Pneumoftiziologie …" is sorted under "Marius", between Manakul and Medical Device.

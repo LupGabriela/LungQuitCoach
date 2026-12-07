@@ -1,7 +1,7 @@
 # OsiriX, 3D lungs, "future" images and synthetic data: what is possible
 
-Research done on 20 Nov 2026, then checked by a separate fact-check pass (10 corrections applied). Every claim links to the page it was checked on. Anything not
-verified is listed at the end. Quotes are kept short; the rest is paraphrased.
+Research done on 20 Nov 2026, then fact-checked separately. Every claim links to the page it was checked on.
+Anything not verified is listed at the end. Quotes are kept short; the rest is paraphrased.
 
 ## 1. Short answers
 
@@ -9,7 +9,7 @@ verified is listed at the end. Quotes are kept short; the rest is paraphrased.
 |---|---|---|
 | Use OsiriX in the thesis app | No: Mac-only, proprietary, no API for a web app | 3D Slicer / TotalSegmentator / three.js (free, Windows) |
 | Turn the patient's chest X-ray into 3D | Not reliably: research-only, not validated, trained on synthetic X-rays | Show a typical lung from a public CT, clearly labelled |
-| Show "future lungs" under each scenario | Not as a prediction (no validated model exists) | Illustration whose stage follows the thesis rules (8.5.2), with the numbers shown first |
+| Show "future lungs" under each scenario | Not as a prediction (no validated model exists) | Illustration whose stage follows the Fleischner-grade rules, with the numbers shown first |
 | Slideshow / video | Yes | Built into the viewer (Record slideshow, PNG export) |
 | Generate images to train the SLM/LLM | Not valid as prediction (circular); risk of model collapse | Use synthetic data only to TEST the verifier and robustness |
 
@@ -52,9 +52,7 @@ verified is listed at the end. Quotes are kept short; the rest is paraphrased.
 
 - **Clinical validation.** None of these methods is clinically validated. X2CT-GAN says it does not aim to replace CT. DiffuX2CT notes it may not synthesise small structures such as nodules.
 - **Why it is not a patient feature.** Showing the output as "your lungs" would be misleading. It would also push the app towards a medical-device purpose (prediction/prognosis is in the MDR definition of a medical device, Art. 2(1)). https://eur-lex.europa.eu/eli/reg/2017/745/oj
-- **Feasibility on free GPUs.**
-  - Training any of these from scratch is beyond free GPU quotas.
-  - Running PerX2CT inference on Colab is possible as a side experiment. It should be described in the thesis as related work, not shown to users.
+- **Feasibility on free GPUs.** Training any of these from scratch is beyond free GPU quotas. Running PerX2CT inference on Colab is possible as a side experiment, to be described in the thesis as related work, not shown to users.
 
 ## 4. The free pipeline (what was implemented)
 
@@ -76,7 +74,7 @@ verified is listed at the end. Quotes are kept short; the rest is paraphrased.
   - three.js (MIT) sets morph weights through `morphTargetInfluences`. https://threejs.org/docs/pages/Mesh.html
   - NiiVue (BSD-2-Clause) can show a real CT volume in the browser if you want that later. https://github.com/niivue/niivue
 - **Implemented in this repository.**
-  - `POST /visual` gives the stages from the thesis plan 8.5.2 (`app/visual/lung_stage.py`).
+  - `POST /visual` gives the illustration stages (`app/visual/lung_stage.py`).
   - The viewer is at `/viewer/`, with compare mode, a slideshow, PNG/WebM export and the burned-in label.
   - The GLB builder covers procedural lungs, CT masks and OBJ (`tools/lung3d/`).
   - A Colab/Kaggle notebook goes from public CT to GLB.
@@ -93,7 +91,7 @@ verified is listed at the end. Quotes are kept short; the rest is paraphrased.
   - TADM (brain MRI only): https://arxiv.org/abs/2406.12411v1
   - No published model predicts lung images under smoking scenarios (quit, continue, increase), and none is validated for a person's own lungs.
 - **What the real data says.** This is what the illustration may honestly be based on:
-  - Lung Health Study: sustained quitters lost less than 27 mL of FEV1 per year, continuing smokers about 60 mL. So the 2× pace in 8.5.2 is, if anything, cautious. https://www.clinician.com/articles/27686-smoking-and-lung-function-of-lung-health-study-participants-after-11-years
+  - Lung Health Study, 11-year follow-up: sustained quitters lost less than 27 mL of FEV1 per year, continuing smokers about 60 mL. The 5-year results (62 vs 31 mL/year, Scanlon 2000) give the same factor of about 2, which the app uses. https://www.clinician.com/articles/27686-smoking-and-lung-function-of-lung-health-study-participants-after-11-years
   - COPDGene 10-year CT: current smokers with more than trace emphysema had the largest fall in adjusted lung density, about 1.4 g/L per year in years 1-5 and 0.9 in years 6-10. https://acil.bwh.harvard.edu/quantitative-ct-evaluation-emphysema-progression-over-10-years-copdgene-study.html
   - ECLIPSE (3 years, 1,928 people with COPD): lung density fell 1.13 g/L per year on average, and an extra 0.29 g/L per year in current versus former smokers. https://cris.maastrichtuniversity.nl/en/publications/the-presence-and-progression-of-emphysema-in-copd-as-determined-b
   - Fletcher & Peto (BMJ 1977): quitting does not give back lung function already lost, but the later decline returns to the normal rate (summary: https://www.ipcrg.org/node/704 ; the BMJ page itself was not opened).
@@ -113,8 +111,7 @@ verified is listed at the end. Quotes are kept short; the rest is paraphrased.
 - **Transparency for synthetic images.** EU AI Act Art. 50(2) requires providers of systems that generate synthetic images to mark the outputs in a machine-readable format. https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50
   - Article 50 applies from 2 August 2026. Under the Digital Omnibus (published July 2026), generative systems placed on the market before that date have until 2 December 2026 to meet 50(2). https://www.orrick.com/en/Insights/2026/07/EU-AI-Act-Update-Digital-Omnibus-Finalizes-8-Compliance-Changes
   - Whether a 3D illustration that is not photorealistic counts is a judgement call; marking it costs nothing.
-  - The GLB stores the label in `asset.extras.label`.
-  - Every export has the burned-in label.
+  - The GLB stores the label in `asset.extras.label`, and every export has it burned in.
 
 ## 7. Compute (no NVIDIA GPU)
 
@@ -132,11 +129,6 @@ verified is listed at the end. Quotes are kept short; the rest is paraphrased.
   - To apply, email the hand-signed form to hpc@cs.ubbcluj.ro. https://hpc.cs.ubbcluj.ro/new-user-form/
 - **Azure for Students.** $100 for 12 months, no card needed. https://learn.microsoft.com/en-us/azure/education-hub/about-azure-for-students
   - Student subscriptions "aren't eligible for limit or quota increases" (Microsoft Q&A answer). So do not count on GPU VMs there. https://learn.microsoft.com/en-us/answers/questions/1352279/using-gpu-compute-resources-in-a-student-account
-- **The 1 TB external drive.**
-  - Use it for CT downloads, model weights and backups.
-  - Keep the git repo, the venv and Docker on the internal SSD. Many small files are slow on a USB drive.
-  - WSL cannot `wsl --mount` USB drives, so the drive is reached through the slower `/mnt/<letter>`. https://learn.microsoft.com/en-us/windows/wsl/wsl2-mount-disk , https://learn.microsoft.com/en-us/windows/wsl/filesystems
-  - Keep the repo pushed to GitHub as well: one external drive is not a backup.
 
 ## 8. Not verified
 
@@ -145,4 +137,4 @@ verified is listed at the end. Quotes are kept short; the rest is paraphrased.
 - Kaggle's current GPU quota.
 - Last-commit dates of the X-ray-to-CT repositories; the XctDiff and AXON repositories could not be opened.
 - Whether any text-to-CXR model is validated for "emphysema" or "smoker" prompts (none documents it).
-- The `masks` route of `build_glb.py` on a real TotalSegmentator output. It was tested only on a synthetic NIfTI, because this sandbox cannot download a CT.
+- The `masks` route of `build_glb.py` on a real TotalSegmentator output. It was tested only on a synthetic NIfTI.

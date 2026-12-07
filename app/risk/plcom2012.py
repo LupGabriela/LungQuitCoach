@@ -7,8 +7,8 @@ Table 2 and its footnote (PMC3929969).
 The model applies only to people who have EVER smoked. PLCO enrolled people aged
 55-74 (Oken et al., JAMA 2011), so results outside that age range are flagged.
 
-Implementation convention (not stated in the paper): current smokers use
-quit_years = 0. This matches the open implementations listed in the thesis notes.
+Implementation convention (not stated in the paper, same as open implementations):
+current smokers use quit_years = 0.
 """
 from __future__ import annotations
 
@@ -73,6 +73,7 @@ class PlcoInputs:
 def logit(x: PlcoInputs) -> float:
     """Linear predictor of PLCOm2012 (Table 2 footnote)."""
     x.validate()
+    # Smoking intensity enters as 1 / (cigs_per_day / 10), centred.
     intensity = (x.cigs_per_day / 10.0) ** -1 - C_INTENSITY
     return (
         CONSTANT
@@ -102,8 +103,7 @@ def in_validated_age_range(age: float) -> bool:
 
 
 def as_in_100(p: float, language: str = "en") -> str:
-    """Display a probability as 'x in 100' with one decimal (design choice);
-    Romanian uses a decimal comma: '2,2 din 100'."""
+    """'2.2 in 100' (one decimal, design choice); Romanian: '2,2 din 100'."""
     if language == "ro":
         return f"{p * 100:.1f}".replace(".", ",") + " din 100"
     return f"{p * 100:.1f} in 100"
