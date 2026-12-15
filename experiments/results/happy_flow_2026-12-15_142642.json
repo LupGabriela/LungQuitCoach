@@ -1,0 +1,157 @@
+{
+  "ollama_version": "0.40.21",
+  "python": "3.13.0",
+  "system": "Windows-11-10.0.26300-SP0",
+  "models": {
+    "llama3.2:latest": {
+      "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "llama",
+        "families": [
+          "llama"
+        ],
+        "parameter_size": "3.2B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 131072,
+        "embedding_length": 3072,
+        "runner": "ggml"
+      }
+    },
+    "qwen3:4b-instruct": {
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "4.0B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 262144,
+        "embedding_length": 2560,
+        "runner": "ggml"
+      }
+    }
+  },
+  "case": {
+    "age": 62,
+    "education": 3,
+    "bmi": 27,
+    "smoking_status": "current",
+    "cigs_per_day": 20,
+    "smoking_years": 40
+  },
+  "xray_source": "recorded E4 scores for 00000001_000.png (the X-ray model was not run now)",
+  "xray_scores": {
+    "Atelectasis": 0.5057798624038696,
+    "Consolidation": 0.31243279576301575,
+    "Infiltration": 0.5220189094543457,
+    "Pneumothorax": 0.3067786693572998,
+    "Edema": 0.21286574006080627,
+    "Emphysema": 0.5033609867095947,
+    "Fibrosis": 0.5401595830917358,
+    "Effusion": 0.39427393674850464,
+    "Pneumonia": 0.1800641119480133,
+    "Pleural_Thickening": 0.5104175806045532,
+    "Cardiomegaly": 0.6215150356292725,
+    "Nodule": 0.5091791152954102,
+    "Mass": 0.41041299700737,
+    "Hernia": 0.012677961960434914,
+    "Lung Lesion": 0.21828454732894897,
+    "Fracture": 0.289074569940567,
+    "Lung Opacity": 0.36826059222221375,
+    "Enlarged Cardiomediastinum": 0.4313862919807434
+  },
+  "flagged": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Emphysema",
+    "Fibrosis",
+    "Infiltration",
+    "Nodule",
+    "Pleural_Thickening"
+  ],
+  "runs": [
+    {
+      "model": "llama3.2:latest",
+      "language": "en",
+      "source": "llm",
+      "attempts": 2,
+      "final_text": "You are now at a higher risk of lung cancer if you continue to smoke. If you quit now, your risk goes down, but it will return to its current level over 6 years.",
+      "calls": [
+        {
+          "draft": "Here is a short explanation of the lung cancer risk:\n\nIf you keep smoking, your risk of lung cancer will be {plco.horizon}. You'll be at higher risk of developing {xray.flagged_list}.\n\nIf you quit smoking now, your risk of lung cancer will be lower, and you'll be at {plco.horizon_adj} risk.\n\nIf you keep smoking, your risk of lung cancer will be even higher if you continue to smoke for {scen.continue.y5.when} years or more.\n\nIf you quit smoking now, your risk of lung cancer will be lower for the rest of your life, and you'll avoid {xray.flagged_list}.",
+          "error": null,
+          "seconds": 36.7,
+          "violations": [
+            "R2_period: wrong period 'rest of your life'"
+          ]
+        },
+        {
+          "draft": "You are now at a higher risk of lung cancer if you continue to smoke. If you quit now, your risk goes down, but it will return to its current level over {plco.horizon}.",
+          "error": null,
+          "seconds": 7.22,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "model": "llama3.2:latest",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "final_text": "Here is a summary of the lung cancer risk:\n\n**Current smoker:**\nYour risk of lung cancer is higher than 6 ani.\nQuitting smoking now will lower your risk.\nIf you quit smoking within the next 2,5 din 100 hours, you will lower your risk further.\nHowever, if you wait 2,7 din 100 hours to quit, the risk reduction will be smaller.\n\n**Ex-smoker:**\nYour risk of lung cancer is lower than pe 6 ani.\nYou are not at higher risk.\n\n**X-ray findings:**\nSome x-ray findings, such as Atelectasis, Cardiomegaly, Emphysema, Fibrosis, Infiltration, Nodule, Pleural_Thickening, can increase your risk of lung cancer.\nNote: These findings do not necessarily mean you have lung cancer, but they can indicate a higher risk.",
+      "calls": [
+        {
+          "draft": "Here is a summary of the lung cancer risk:\n\n**Current smoker:**\nYour risk of lung cancer is higher than {plco.horizon}.\nQuitting smoking now will lower your risk.\nIf you quit smoking within the next {scen.quit_now.y5} hours, you will lower your risk further.\nHowever, if you wait {scen.quit_now.y7} hours to quit, the risk reduction will be smaller.\n\n**Ex-smoker:**\nYour risk of lung cancer is lower than {plco.horizon_adj}.\nYou are not at higher risk.\n\n**X-ray findings:**\nSome x-ray findings, such as {xray.flagged_list}, can increase your risk of lung cancer.\nNote: These findings do not necessarily mean you have lung cancer, but they can indicate a higher risk.",
+          "error": null,
+          "seconds": 26.84,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "model": "qwen3:4b-instruct",
+      "language": "en",
+      "source": "template",
+      "attempts": 2,
+      "final_text": "Your estimated chance of lung cancer over the next 6 years is 2.5 in 100. If you stop smoking now and your 6-year chance is calculated again in 5 years, it would be 2.5 in 100, lower than if you keep smoking. If you keep smoking as now, that 6-year chance, calculated in 5 years, would be 4.3 in 100. The computer model flagged these items on the X-ray: Atelectasis, Cardiomegaly, Emphysema, Fibrosis, Infiltration, Nodule, Pleural_Thickening. A doctor should look at the image. These are estimates from a model, not a diagnosis.",
+      "calls": [
+        {
+          "draft": "Your lung health shows signs of damage. Atelectasis, emphysema, and fibrosis are present. These findings suggest increased risk over time. If you continue smoking, risk will go higher. If you quit now, risk will go lower. This change happens over time. {plco.display} risk happens in {plco.horizon}. Changes begin by {scen.quit_now.y3.when} and grow by {scen.quit_now.y5.when}. {xray.flagged_list} shows current issues.",
+          "error": null,
+          "seconds": 43.47,
+          "violations": [
+            "R4_direction: 'quit_now' described in the wrong direction"
+          ]
+        },
+        {
+          "draft": "If you keep smoking, your lung cancer risk will be higher.  \n{plco.horizon}  \n{scen.continue.y3.when}  \n{scen.continue.y5.when}  \n{scen.continue.y7.when}  \n{xray.flagged_list}  \nIf you quit now, your risk will be lower.  \n{plco.horizon}  \n{scen.quit_now.y3.when}  \n{scen.quit_now.y5.when}  \n{scen.quit_now.y7.when}  \nIf you smoke more, your risk will be higher.  \n{plco.horizon}  \n{scen.increase.y3.when}  \n{scen.increase.y5.when}  \n{scen.increase.y7.when}",
+          "error": null,
+          "seconds": 23.91,
+          "violations": [
+            "R4_direction: 'continue' described in the wrong direction"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "qwen3:4b-instruct",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "final_text": "Your lung health shows signs of damage. Findings include Atelectasis, Cardiomegaly, Emphysema, Fibrosis, Infiltration, Nodule, Pleural_Thickening. If you keep smoking, your risk goes higher. If you quit now, your risk drops. This change happens over time. 2,5 din 100 by 6 ani. The difference grows with time. peste 3 ani to peste 7 ani. peste 3 ani to peste 7 ani. peste 3 ani to peste 7 ani.",
+      "calls": [
+        {
+          "draft": "Your lung health shows signs of damage. Findings include {xray.flagged_list}. If you keep smoking, your risk goes higher. If you quit now, your risk drops. This change happens over time. {plco.display} by {plco.horizon}. The difference grows with time. {scen.quit_now.y3.when} to {scen.quit_now.y7.when}. {scen.continue.y3.when} to {scen.continue.y7.when}. {scen.increase.y3.when} to {scen.increase.y7.when}.",
+          "error": null,
+          "seconds": 29.04,
+          "violations": []
+        }
+      ]
+    }
+  ]
+}
