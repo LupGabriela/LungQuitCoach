@@ -32,6 +32,8 @@ COPDGENE_COUNTS = {
     "GOLD3": (26, 44, 70, 109, 102, 35),
     "GOLD4": (4, 1, 10, 15, 26, 30),
 }
+# COPDGene inclusion criteria: age 45-80, at least 10 pack-years, non-Hispanic white or
+# African American US smokers (Regan et al., COPD 2010;7:32-43).
 COPDGENE_MIN_PACK_YEARS = 10.0
 COPDGENE_AGE_RANGE = (45, 80)
 

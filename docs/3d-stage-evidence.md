@@ -40,7 +40,9 @@ stores the table and computes the medians.
 Note: spirometry and CT agree only loosely (44 % of smokers with
 normal spirometry have visible emphysema). The median is a typical value for the group,
 not a personal estimate. The API returns the whole distribution (`start_group_distribution`)
-and a flag `within_evidence_range` (age 45-80 and at least 10 pack-years, the COPDGene range).
+and a flag `within_evidence_range` (age 45-80 and at least 10 pack-years, the COPDGene inclusion
+criteria; Regan et al. 2010). COPDGene enrolled only non-Hispanic white and African American smokers in
+the US, so applying its numbers to Romanian users is an assumption to state as a limitation.
 
 ## 3. Pace
 
@@ -78,3 +80,4 @@ emphysema changes slowly.
 5. Scanlon PD, et al. Smoking cessation and lung function in mild-to-moderate COPD: the Lung Health Study. Am J Respir Crit Care Med 2000;161(2):381-390.
 6. Fletcher C, Peto R. The natural history of chronic airflow obstruction. BMJ 1977;1(6077):1645-1648. https://pmc.ncbi.nlm.nih.gov/articles/PMC1607732
 7. COPDGene study of current vs former smokers on quantitative CT: current smokers had %LAA-950 about 3.5 points lower after adjustment. https://pmc.ncbi.nlm.nih.gov/articles/PMC4677600
+8. Regan EA, Hokanson JE, Murphy JR, et al. Genetic Epidemiology of COPD (COPDGene) Study Design. COPD 2010;7(1):32-43. https://pmc.ncbi.nlm.nih.gov/articles/PMC2924193
