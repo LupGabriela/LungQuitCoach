@@ -23,7 +23,7 @@ fictional cases and public, de-identified images.
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
-python -m pytest                                         # 123 tests
+python -m pytest                                         # 136 tests
 uvicorn app.main:app --reload                            # API docs: http://localhost:8000/docs
                                                          # 3D viewer: http://localhost:8000/viewer/
 ```
@@ -41,8 +41,8 @@ Optional local LLM: install Ollama, run `ollama pull qwen3:4b-instruct`, then st
 ## Experiments (case study)
 
 ```bash
-python -m experiments.e1_verifier --n 100 --seed 2026 --tag run6_v5   # verifier vs baseline
-python -m experiments.happy_flow --cases 10                # real local LLMs (Ollama), 25-45 minutes
+python -m experiments.e1_verifier --n 100 --seed 2026 --tag run7_v6   # verifier vs baseline
+python -m experiments.happy_flow --cases 10                # real local LLMs (Ollama), 40-70 minutes
 python -m experiments.e4_xray_robustness IMG1.png IMG2.png # score change under 18 degradations
 python -m experiments.e5_timing --n 100                    # run time + template readability
 ```
@@ -55,6 +55,12 @@ unusable texts. Run 5 repeats E1 with v4; its scores are the same as run 4b, bec
 errors do not contain the mistakes the real models made. Verifier v5 and a prompt without a full
 example text came after the second run (`happy_flow_2026-12-15_144757.json`), where the drafts were
 77-100% copies of the example. Run 6 repeats E1 with v5; its scores did not change.
+Third run (`happy_flow_2026-12-15_145752.json`, 40 texts): 8 accepted, none good enough to show. Its
+10 cases gave only 3 different prompts per language, so they are not 10 independent cases. After it,
+the prompt got background about the person and one task per sentence, every case has its own prompt,
+and verifier v6 rejects run-on text and X-ray findings that the LLM invents. E1 run 7 repeats E1 with
+v6. Only test:finding changed (0.37 to 1.00), and this is not a blind result: those wordings ("spot",
+"shadow") were already known when v6 was written.
 
 The two X-ray images used in E4 are NIH ChestX-ray14 images shipped in the TorchXRayVision
 repository's `tests/` folder (`00000001_000.png`, `00027426_000.png`). Copy them into

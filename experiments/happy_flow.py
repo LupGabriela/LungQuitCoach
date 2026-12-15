@@ -2,11 +2,11 @@
 
 Runs FICTIONAL cases in English and Romanian through the same pipeline as the API and
 saves every raw draft, also the rejected ones, with the rules it broke and the time.
-Case 1 is fixed and uses real X-ray scores; the others come from experiments/cases.py.
+Case 1 is fixed and uses real X-ray scores; the others come from experiments/cases.py, half of
+them former smokers and half with X-ray items, and every case gives the LLM a different prompt.
 
 Run: python -m experiments.happy_flow                             1 case
-     python -m experiments.happy_flow --cases 10                  about 25-45 minutes
-     python -m experiments.happy_flow --cases 10 --with-example   same, full example in the prompt
+     python -m experiments.happy_flow --cases 10                  about 40-70 minutes
      python -m experiments.happy_flow --image path/to/xray.png    run the X-ray model for case 1
 "like template" is how similar a finished text is to the fixed template (1.0 = the same words).
 Without --image, the scores recorded in experiment E4 for 00000001_000.png are used.
@@ -30,7 +30,7 @@ from pathlib import Path
 from statistics import median
 
 from app.explain.llm_client import DEFAULT_MODEL, OllamaLLM
-from app.explain.pipeline import explain
+from app.explain.pipeline import build_prompt, explain
 from app.explain.template import template_draft
 from app.explain.verifier import fill, verify
 from app.imaging import xray
@@ -41,7 +41,7 @@ from experiments.cases import make_cases
 OUT = Path(__file__).parent / "results"
 E4_IMAGE = "00000001_000.png"
 HOST = os.environ.get("OLLAMA_HOST_URL", "http://localhost:11434")
-SEED = 2026
+SEED = 2027  # new cases: prompt and verifier were changed after seeing the cases of 2026
 CASE = dict(age=62, education=3, bmi=27, smoking_status="current", cigs_per_day=20,
             smoking_years=40)
 
@@ -83,6 +83,20 @@ def xray_scores(image: str | None) -> tuple[dict[str, float], str]:
     return sc, f"recorded E4 scores for {E4_IMAGE} (the X-ray model was not run now)"
 
 
+def pick_cases(first: tuple, n: int) -> list[tuple]:
+    """The first generated cases that fill the four groups evenly with distinct prompts."""
+    groups = [("current", True), ("former", True), ("current", False), ("former", False)]
+    cases, pool = [first], make_cases(2000, SEED)
+    prompts = {build_prompt(build_result(*first))}
+    while len(cases) < n:
+        status, xray_items = groups[len(cases) % 4]
+        case = next(c for c in pool if c[0].smoking_status == status and bool(c[1].flagged) == xray_items
+                    and build_prompt(build_result(*c)) not in prompts)
+        prompts.add(build_prompt(build_result(*case)))
+        cases.append(case)
+    return cases
+
+
 def like_template(text: str, result: dict) -> float:
     template = fill(template_draft(result), result)
     return round(difflib.SequenceMatcher(None, template.split(), text.split(),
@@ -107,7 +121,7 @@ def summarise(runs: list[dict]) -> list[dict]:
     return rows
 
 
-def main(models: list[str], image: str | None, n_cases: int, with_example: bool) -> int:
+def main(models: list[str], image: str | None, n_cases: int) -> int:
     try:
         version = ollama_get("/api/version")["version"]
         installed = {m["name"]: m for m in ollama_get("/api/tags")["models"]}
@@ -125,8 +139,8 @@ def main(models: list[str], image: str | None, n_cases: int, with_example: bool)
     scores, source = xray_scores(image)
     flagged, not_flagged = xray.flagged(scores)
     print(f"Ollama {version} | X-ray of case 1: {source}")
-    cases = [(Questionnaire(**CASE), XrayInfo(provided=True, flagged=flagged, not_flagged=not_flagged))]
-    cases += make_cases(n_cases - 1, SEED)
+    cases = pick_cases((Questionnaire(**CASE), XrayInfo(provided=True, flagged=flagged,
+                                                        not_flagged=not_flagged)), n_cases)
 
     OUT.mkdir(exist_ok=True)
     path = OUT / f"happy_flow_{time.strftime('%Y-%m-%d_%H%M%S')}.json"
@@ -135,7 +149,7 @@ def main(models: list[str], image: str | None, n_cases: int, with_example: bool)
         "system": platform.platform(),
         "models": {n: {"digest": installed[n].get("digest"),
                        "details": installed[n].get("details")} for n in names},
-        "with_example": with_example, "n_cases": n_cases, "cases_seed": SEED,
+        "n_cases": n_cases, "cases_seed": SEED,
         "xray_source_case_1": source, "xray_scores_case_1": scores, "summary": [], "runs": []}
     runs, total = report["runs"], len(names) * len(cases) * 2
     for name in names:  # one model at a time, so Ollama loads each model only once
@@ -143,7 +157,7 @@ def main(models: list[str], image: str | None, n_cases: int, with_example: bool)
             for lang in ("en", "ro"):
                 result = build_result(q.model_copy(update={"language": lang}), xr)
                 llm = RecordingLLM(OllamaLLM(model=name, host=HOST))
-                exp = explain(result, llm, with_example)
+                exp = explain(result, llm)
                 for c in llm.calls:
                     c["violations"] = ([str(v) for v in verify(c["draft"], result)]
                                        if c["draft"] is not None else None)
@@ -174,9 +188,8 @@ if __name__ == "__main__":
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")  # Romanian letters in the Windows console
     ap = argparse.ArgumentParser()
-    ap.add_argument("--models", nargs="+", default=["llama3.2", DEFAULT_MODEL])
+    ap.add_argument("--models", nargs="+", default=[DEFAULT_MODEL, "qwen3:8b"])
     ap.add_argument("--image", help="chest X-ray file; needs requirements-xray.txt")
     ap.add_argument("--cases", type=int, default=1)
-    ap.add_argument("--with-example", action="store_true", help="put a full example text in the prompt")
     a = ap.parse_args()
-    sys.exit(main(a.models, a.image, max(1, a.cases), a.with_example))
+    sys.exit(main(a.models, a.image, max(1, a.cases)))

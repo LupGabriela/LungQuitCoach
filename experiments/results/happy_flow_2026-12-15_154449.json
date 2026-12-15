@@ -1,0 +1,1589 @@
+{
+  "ollama_version": "0.40.21",
+  "python": "3.13.0",
+  "system": "Windows-11-10.0.26300-SP0",
+  "models": {
+    "qwen3:4b-instruct": {
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "4.0B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 262144,
+        "embedding_length": 2560,
+        "runner": "ggml"
+      }
+    },
+    "qwen3:8b": {
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "8.2B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 40960,
+        "embedding_length": 4096,
+        "runner": "ggml"
+      }
+    }
+  },
+  "n_cases": 10,
+  "cases_seed": 2027,
+  "xray_source_case_1": "recorded E4 scores for 00000001_000.png (the X-ray model was not run now)",
+  "xray_scores_case_1": {
+    "Atelectasis": 0.5057798624038696,
+    "Consolidation": 0.31243279576301575,
+    "Infiltration": 0.5220189094543457,
+    "Pneumothorax": 0.3067786693572998,
+    "Edema": 0.21286574006080627,
+    "Emphysema": 0.5033609867095947,
+    "Fibrosis": 0.5401595830917358,
+    "Effusion": 0.39427393674850464,
+    "Pneumonia": 0.1800641119480133,
+    "Pleural_Thickening": 0.5104175806045532,
+    "Cardiomegaly": 0.6215150356292725,
+    "Nodule": 0.5091791152954102,
+    "Mass": 0.41041299700737,
+    "Hernia": 0.012677961960434914,
+    "Lung Lesion": 0.21828454732894897,
+    "Fracture": 0.289074569940567,
+    "Lung Opacity": 0.36826059222221375,
+    "Enlarged Cardiomediastinum": 0.4313862919807434
+  },
+  "summary": [
+    {
+      "model": "qwen3:4b-instruct",
+      "language": "en",
+      "texts": 10,
+      "accepted_first_try": 10,
+      "accepted_after_retry": 0,
+      "template_used": 0,
+      "like_template_median": 0.49,
+      "seconds_per_text_median": 26.4,
+      "broken_rules": {}
+    },
+    {
+      "model": "qwen3:4b-instruct",
+      "language": "ro",
+      "texts": 10,
+      "accepted_first_try": 10,
+      "accepted_after_retry": 0,
+      "template_used": 0,
+      "like_template_median": 0.445,
+      "seconds_per_text_median": 38.9,
+      "broken_rules": {}
+    },
+    {
+      "model": "qwen3:8b",
+      "language": "en",
+      "texts": 10,
+      "accepted_first_try": 10,
+      "accepted_after_retry": 0,
+      "template_used": 0,
+      "like_template_median": 0.495,
+      "seconds_per_text_median": 49.7,
+      "broken_rules": {}
+    },
+    {
+      "model": "qwen3:8b",
+      "language": "ro",
+      "texts": 10,
+      "accepted_first_try": 6,
+      "accepted_after_retry": 4,
+      "template_used": 0,
+      "like_template_median": 0.45999999999999996,
+      "seconds_per_text_median": 106.7,
+      "broken_rules": {
+        "R0_unknown_marker": 4,
+        "R1_number": 2,
+        "R10_marker_use": 1
+      }
+    }
+  ],
+  "runs": [
+    {
+      "case": 1,
+      "model": "qwen3:4b-instruct",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.56,
+      "final_text": "You've lived a full life, and that’s something to be proud of. Over the next 6 years, your chance of getting lung cancer is 2.5 in 100. If you stop smoking now, your 6-year chance would be 2.5 in 100 in 5 years, which is lower than if you keep smoking. If you keep smoking, it would be 4.3 in 100 in 5 years. The computer model flagged Atelectasis, Cardiomegaly, Emphysema, Fibrosis, Infiltration, Nodule, Pleural Thickening on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. You're not alone—there’s help available to make stopping smoking easier.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: still smokes; smoked for a very long time; about a pack a day\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stop smoking now, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if they keep smoking.\n- Tell them that if they keep smoking, it would be {scen.continue.y5} in {later}.\n- Tell them that the computer model flagged {xray.flagged_list} on their X-ray, and that a doctor should look at the image.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about getting help to stop smoking.",
+          "draft": "You've lived a full life, and that’s something to be proud of. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you stop smoking now, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if you keep smoking. If you keep smoking, it would be {scen.continue.y5} in {later}. The computer model flagged {xray.flagged_list} on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. You're not alone—there’s help available to make stopping smoking easier.",
+          "error": null,
+          "seconds": 38.61,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 62.0,
+        "race": "white",
+        "education": 3,
+        "bmi": 27.0,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "current",
+        "cigs_per_day": 20.0,
+        "smoking_years": 40.0,
+        "quit_years": 0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Atelectasis",
+        "Cardiomegaly",
+        "Emphysema",
+        "Fibrosis",
+        "Infiltration",
+        "Nodule",
+        "Pleural_Thickening"
+      ]
+    },
+    {
+      "case": 1,
+      "model": "qwen3:4b-instruct",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.48,
+      "final_text": "Ești o persoană cu o viață plină de forță și experiență, și astăzi îți oferim o perspectivă caldă și sinceră despre ce se întâmplă în ceea ce privește sănătatea ta. În următorii 6 ani, riscul tău de cancer pulmonar este 2,5 din 100. Dacă îți oprești acum fumatul, riscul pe 6 ani ar fi 2,5 din 100 peste 5 ani, adică mai mic decât dacă ar continua să fumezi. Dacă va continua să fumeze, ar fi 4,3 din 100 peste 5 ani. Modelul de calculator a semnalat pe radiografie Atelectasis, Cardiomegaly, Emphysema, Fibrosis, Infiltration, Nodule, Pleural Thickening, deci un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model și nu un diagnostic. Există ajutor disponibil pentru a renunța la fumat – ești într-o poziție de a face o schimbare care poate face diferență.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: încă fumează; a fumat foarte mult timp; cam un pachet pe zi\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă se oprește acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar continua să fumeze.\n- Spune-i că, dacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}.\n- Spune-i că modelul de calculator a semnalat pe radiografie {xray.flagged_list} și că un medic trebuie să se uite la imagine.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre ajutorul pentru renunțarea la fumat.",
+          "draft": "Ești o persoană cu o viață plină de forță și experiență, și astăzi îți oferim o perspectivă caldă și sinceră despre ce se întâmplă în ceea ce privește sănătatea ta. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă îți oprești acum fumatul, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar continua să fumezi. Dacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}. Modelul de calculator a semnalat pe radiografie {xray.flagged_list}, deci un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model și nu un diagnostic. Există ajutor disponibil pentru a renunța la fumat – ești într-o poziție de a face o schimbare care poate face diferență.",
+          "error": null,
+          "seconds": 43.12,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 62.0,
+        "race": "white",
+        "education": 3,
+        "bmi": 27.0,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "current",
+        "cigs_per_day": 20.0,
+        "smoking_years": 40.0,
+        "quit_years": 0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Atelectasis",
+        "Cardiomegaly",
+        "Emphysema",
+        "Fibrosis",
+        "Infiltration",
+        "Nodule",
+        "Pleural_Thickening"
+      ]
+    },
+    {
+      "case": 2,
+      "model": "qwen3:4b-instruct",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.48,
+      "final_text": "You've already taken a big step by quitting smoking, and that's something truly strong to do. Over the next 6 years, your chance of getting lung cancer is 0.3 in 100. If you stay smoke-free, your 6-year chance would be 0.4 in 100 in 5 years. The computer model flagged Cardiomegaly, Consolidation on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. Staying smoke-free is one of the best things you can do for your lungs.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: does not smoke any more; smoked for a very long time; a few cigarettes a day; stopped recently\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stay smoke-free, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}.\n- Tell them that the computer model flagged {xray.flagged_list} on their X-ray, and that a doctor should look at the image.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about staying smoke-free.",
+          "draft": "You've already taken a big step by quitting smoking, and that's something truly strong to do. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you stay smoke-free, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}. The computer model flagged {xray.flagged_list} on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. Staying smoke-free is one of the best things you can do for your lungs.",
+          "error": null,
+          "seconds": 20.71,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 53.0,
+        "race": "white",
+        "education": 4,
+        "bmi": 30.7,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "former",
+        "cigs_per_day": 10.0,
+        "smoking_years": 37.0,
+        "quit_years": 1.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Cardiomegaly",
+        "Consolidation"
+      ]
+    },
+    {
+      "case": 2,
+      "model": "qwen3:4b-instruct",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.51,
+      "final_text": "Ești foarte valoros pentru faptul că ai încetat să fumezi. În următorii 6 ani, riscul tău de cancer pulmonar este 0,3 din 100. Dacă rămâi nefumător, riscul pe 6 ani ar fi 0,4 din 100 peste 5 ani. Modelul de calculator a semnalat pe radiografie Cardiomegaly, Consolidation, deci un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model și nu un diagnostic. Rămâi nefumător și poți face o diferență reală.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: nu mai fumează; a fumat foarte mult timp; câteva țigări pe zi; s-a lăsat recent\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă rămâne nefumător, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}.\n- Spune-i că modelul de calculator a semnalat pe radiografie {xray.flagged_list} și că un medic trebuie să se uite la imagine.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre a rămâne nefumător.",
+          "draft": "Ești foarte valoros pentru faptul că ai încetat să fumezi. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă rămâi nefumător, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}. Modelul de calculator a semnalat pe radiografie {xray.flagged_list}, deci un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model și nu un diagnostic. Rămâi nefumător și poți face o diferență reală.",
+          "error": null,
+          "seconds": 29.55,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 53.0,
+        "race": "white",
+        "education": 4,
+        "bmi": 30.7,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "former",
+        "cigs_per_day": 10.0,
+        "smoking_years": 37.0,
+        "quit_years": 1.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Cardiomegaly",
+        "Consolidation"
+      ]
+    },
+    {
+      "case": 3,
+      "model": "qwen3:4b-instruct",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.51,
+      "final_text": "You've lived a full life, and that's something to be proud of. Over the next 6 years, your chance of getting lung cancer is 22.5 in 100. If you stop smoking now, your 6-year chance would be 22.1 in 100 in 5 years, which is lower than if you keep smoking. If you keep smoking, it would be 33.4 in 100 in 5 years. These are estimates from a model and not a diagnosis. You're not alone—there’s help available to make stopping smoking easier.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: still smokes; smoked for a very long time; more than a pack a day\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stop smoking now, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if they keep smoking.\n- Tell them that if they keep smoking, it would be {scen.continue.y5} in {later}.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about getting help to stop smoking.",
+          "draft": "You've lived a full life, and that's something to be proud of. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you stop smoking now, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if you keep smoking. If you keep smoking, it would be {scen.continue.y5} in {later}. These are estimates from a model and not a diagnosis. You're not alone—there’s help available to make stopping smoking easier.",
+          "error": null,
+          "seconds": 25.34,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 80.0,
+        "race": "white",
+        "education": 4,
+        "bmi": 25.8,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "current",
+        "cigs_per_day": 40.0,
+        "smoking_years": 59.0,
+        "quit_years": 0.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": []
+    },
+    {
+      "case": 3,
+      "model": "qwen3:4b-instruct",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.38,
+      "final_text": "Ești foarte important și ai o putere mare, chiar dacă ai fumat mult timp. În următorii 6 ani, riscul tău de cancer pulmonar este 22,5 din 100. Dacă începi acum să oprești fumat, riscul tău în acei ani ar fi 22,1 din 100 peste 5 ani, adică mai mic decât dacă ar continua să fumezi. Dacă va continua să fumezi, ar fi 33,4 din 100 peste 5 ani. Acestea sunt estimări ale unui model și nu un diagnostic medical. Ai un ajutor mare: există oportunități de a învăța cum să oprești fumat, fără să te simți singur.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: încă fumează; a fumat foarte mult timp; mai mult de un pachet pe zi\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă se oprește acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar continua să fumeze.\n- Spune-i că, dacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre ajutorul pentru renunțarea la fumat.",
+          "draft": "Ești foarte important și ai o putere mare, chiar dacă ai fumat mult timp. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă începi acum să oprești fumat, riscul tău în acei ani ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar continua să fumezi. Dacă va continua să fumezi, ar fi {scen.continue.y5} peste {later}. Acestea sunt estimări ale unui model și nu un diagnostic medical. Ai un ajutor mare: există oportunități de a învăța cum să oprești fumat, fără să te simți singur.",
+          "error": null,
+          "seconds": 38.28,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 80.0,
+        "race": "white",
+        "education": 4,
+        "bmi": 25.8,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "current",
+        "cigs_per_day": 40.0,
+        "smoking_years": 59.0,
+        "quit_years": 0.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": []
+    },
+    {
+      "case": 4,
+      "model": "qwen3:4b-instruct",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.42,
+      "final_text": "You've already taken a big step by quitting smoking many years ago—keeping your lungs healthy is something you’ve already done. Over the next 6 years, your chance of getting lung cancer is 2.1 in 100. If you stay smoke-free, your 6-year chance would be 2.6 in 100 in 5 years. These are estimates from a model and not a diagnosis. Staying smoke-free is one of the strongest things you can do for your long-term health.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: does not smoke any more; smoked for a very long time; less than a pack a day; stopped some years ago\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stay smoke-free, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about staying smoke-free.",
+          "draft": "You've already taken a big step by quitting smoking many years ago—keeping your lungs healthy is something you’ve already done. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you stay smoke-free, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}. These are estimates from a model and not a diagnosis. Staying smoke-free is one of the strongest things you can do for your long-term health.",
+          "error": null,
+          "seconds": 19.56,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 70.0,
+        "race": "white",
+        "education": 6,
+        "bmi": 35.2,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "former",
+        "cigs_per_day": 15.0,
+        "smoking_years": 49.0,
+        "quit_years": 3.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": []
+    },
+    {
+      "case": 4,
+      "model": "qwen3:4b-instruct",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.25,
+      "final_text": "E o poveste frumoasă că ai început să fumezi mai puțin și acum ai oprit fumat – e o pasăre care zboară în direcția corectă. În următorii 6 ani, riscul tău de cancer pulmonar este de 2,1 din 100. Dacă rămâi nefumător, riscul pe 6 ani ar fi de 2,6 din 100 peste 5 ani. Acestea sunt estimări ale unui model și nu un diagnostic medical. A rămâne nefumător e o decizie puternică, și e o cale care te ajută să te simți mai bine, mai sănătos și mai sigur.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: nu mai fumează; a fumat foarte mult timp; mai puțin de un pachet pe zi; s-a lăsat acum câțiva ani\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă rămâne nefumător, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre a rămâne nefumător.",
+          "draft": "E o poveste frumoasă că ai început să fumezi mai puțin și acum ai oprit fumat – e o pasăre care zboară în direcția corectă. În următorii {plco.horizon}, riscul tău de cancer pulmonar este de {plco.display}. Dacă rămâi nefumător, riscul {plco.horizon_adj} ar fi de {scen.quit_now.y5} peste {later}. Acestea sunt estimări ale unui model și nu un diagnostic medical. A rămâne nefumător e o decizie puternică, și e o cale care te ajută să te simți mai bine, mai sănătos și mai sigur.",
+          "error": null,
+          "seconds": 37.11,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 70.0,
+        "race": "white",
+        "education": 6,
+        "bmi": 35.2,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "former",
+        "cigs_per_day": 15.0,
+        "smoking_years": 49.0,
+        "quit_years": 3.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": []
+    },
+    {
+      "case": 5,
+      "model": "qwen3:4b-instruct",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.54,
+      "final_text": "You've lived a full life, and that's something to be proud of. Over the next 6 years, your chance of getting lung cancer is 0.7 in 100. If you stop smoking now, your 6-year chance would be 0.7 in 100 in 5 years, which is lower than if you keep smoking. If you keep smoking, it would be 1.1 in 100 in 5 years. The computer model flagged Cardiomegaly on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. You’re not alone—there’s help available to make stopping smoking easier.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: still smokes; smoked for a very long time; a few cigarettes a day\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stop smoking now, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if they keep smoking.\n- Tell them that if they keep smoking, it would be {scen.continue.y5} in {later}.\n- Tell them that the computer model flagged {xray.flagged_list} on their X-ray, and that a doctor should look at the image.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about getting help to stop smoking.",
+          "draft": "You've lived a full life, and that's something to be proud of. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you stop smoking now, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if you keep smoking. If you keep smoking, it would be {scen.continue.y5} in {later}. The computer model flagged {xray.flagged_list} on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. You’re not alone—there’s help available to make stopping smoking easier.",
+          "error": null,
+          "seconds": 31.1,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 58.0,
+        "race": "white",
+        "education": 5,
+        "bmi": 29.4,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "current",
+        "cigs_per_day": 10.0,
+        "smoking_years": 43.0,
+        "quit_years": 0.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Cardiomegaly"
+      ]
+    },
+    {
+      "case": 5,
+      "model": "qwen3:4b-instruct",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.46,
+      "final_text": "Ești o persoană puternică și cu o viață plină de experiențe – și asta îți face să fii atât de valoros. În următorii 6 ani, riscul tău de cancer pulmonar este 0,7 din 100. Dacă îți oprești fumat acum, riscul pe 6 ani ar fi 0,7 din 100 peste 5 ani, adică mai mic decât dacă ar continua să fumezi. Dacă va continua să fumezi, ar fi 1,1 din 100 peste 5 ani. Modelul a semnalat pe radiografie Cardiomegaly și un medic trebuie să se uite la imagine. Acestea sunt doar estimări ale unui model și nu un diagnostic. Există ajutor – de la telefon la aplicații – pentru a-ți face mai ușor să renunți la fumat.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: încă fumează; a fumat foarte mult timp; câteva țigări pe zi\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă se oprește acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar continua să fumeze.\n- Spune-i că, dacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}.\n- Spune-i că modelul de calculator a semnalat pe radiografie {xray.flagged_list} și că un medic trebuie să se uite la imagine.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre ajutorul pentru renunțarea la fumat.",
+          "draft": "Ești o persoană puternică și cu o viață plină de experiențe – și asta îți face să fii atât de valoros. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă îți oprești fumat acum, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar continua să fumezi. Dacă va continua să fumezi, ar fi {scen.continue.y5} peste {later}. Modelul a semnalat pe radiografie {xray.flagged_list} și un medic trebuie să se uite la imagine. Acestea sunt doar estimări ale unui model și nu un diagnostic. Există ajutor – de la telefon la aplicații – pentru a-ți face mai ușor să renunți la fumat.",
+          "error": null,
+          "seconds": 55.95,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 58.0,
+        "race": "white",
+        "education": 5,
+        "bmi": 29.4,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "current",
+        "cigs_per_day": 10.0,
+        "smoking_years": 43.0,
+        "quit_years": 0.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Cardiomegaly"
+      ]
+    },
+    {
+      "case": 6,
+      "model": "qwen3:4b-instruct",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.49,
+      "final_text": "You've already taken a big step by quitting smoking long ago, and that shows real strength. Over the next 6 years, your chance of getting lung cancer is 0.3 in 100. If you stay smoke-free, your 6-year chance would be 0.4 in 100 in 5 years. The computer model flagged Nodule on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. Staying smoke-free is one of the best things you can do for your lungs.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: does not smoke any more; smoked for a very long time; a few cigarettes a day; stopped some years ago; a close relative had lung cancer\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stay smoke-free, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}.\n- Tell them that the computer model flagged {xray.flagged_list} on their X-ray, and that a doctor should look at the image.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about staying smoke-free.",
+          "draft": "You've already taken a big step by quitting smoking long ago, and that shows real strength. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you stay smoke-free, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}. The computer model flagged {xray.flagged_list} on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. Staying smoke-free is one of the best things you can do for your lungs.",
+          "error": null,
+          "seconds": 27.84,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 70.0,
+        "race": "white",
+        "education": 5,
+        "bmi": 30.7,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": true,
+        "smoking_status": "former",
+        "cigs_per_day": 5.0,
+        "smoking_years": 43.0,
+        "quit_years": 3.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Nodule"
+      ]
+    },
+    {
+      "case": 6,
+      "model": "qwen3:4b-instruct",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.44,
+      "final_text": "Ai făcut o alegere foarte bună, pentru tine și pentru viitorul tău, făcând tot timpul ce ai făcut. În următorii 6 ani, riscul tău de cancer pulmonar este 0,3 din 100. Dacă rămâi nefumător, riscul pe 6 ani ar fi 0,4 din 100 peste 5 ani. Modelul a semnalat pe radiografie Nodule, deci un medic trebuie să se uite la imagine. Acestea sunt doar estimări ale unui model, nu un diagnostic. Rămâi nefumător și continuă să te îngripești, e o decizie foarte puternică și corectă.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: nu mai fumează; a fumat foarte mult timp; câteva țigări pe zi; s-a lăsat acum câțiva ani; o rudă apropiată a avut cancer pulmonar\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă rămâne nefumător, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}.\n- Spune-i că modelul de calculator a semnalat pe radiografie {xray.flagged_list} și că un medic trebuie să se uite la imagine.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre a rămâne nefumător.",
+          "draft": "Ai făcut o alegere foarte bună, pentru tine și pentru viitorul tău, făcând tot timpul ce ai făcut. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă rămâi nefumător, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}. Modelul a semnalat pe radiografie {xray.flagged_list}, deci un medic trebuie să se uite la imagine. Acestea sunt doar estimări ale unui model, nu un diagnostic. Rămâi nefumător și continuă să te îngripești, e o decizie foarte puternică și corectă.",
+          "error": null,
+          "seconds": 39.55,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 70.0,
+        "race": "white",
+        "education": 5,
+        "bmi": 30.7,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": true,
+        "smoking_status": "former",
+        "cigs_per_day": 5.0,
+        "smoking_years": 43.0,
+        "quit_years": 3.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Nodule"
+      ]
+    },
+    {
+      "case": 7,
+      "model": "qwen3:4b-instruct",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.48,
+      "final_text": "You've lived a full life, and your choices have shaped your health journey. Over the next 6 years, your chance of getting lung cancer is 12.8 in 100. If you stop smoking now, your 6-year chance would be 12.5 in 100 in 5 years, which is lower than if you keep smoking. If you keep smoking, it would be 20.2 in 100 in 5 years. These are estimates from a model and not a diagnosis. You're not alone—there are many people who have found support and tools to stop smoking, and you can too.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: still smokes; smoked for a very long time; less than a pack a day; a close relative had lung cancer\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stop smoking now, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if they keep smoking.\n- Tell them that if they keep smoking, it would be {scen.continue.y5} in {later}.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about getting help to stop smoking.",
+          "draft": "You've lived a full life, and your choices have shaped your health journey. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you stop smoking now, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if you keep smoking. If you keep smoking, it would be {scen.continue.y5} in {later}. These are estimates from a model and not a diagnosis. You're not alone—there are many people who have found support and tools to stop smoking, and you can too.",
+          "error": null,
+          "seconds": 27.43,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 77.0,
+        "race": "white",
+        "education": 6,
+        "bmi": 24.2,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": true,
+        "smoking_status": "current",
+        "cigs_per_day": 15.0,
+        "smoking_years": 54.0,
+        "quit_years": 0.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": []
+    },
+    {
+      "case": 7,
+      "model": "qwen3:4b-instruct",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.38,
+      "final_text": "E o informație importantă, dar nu e nimic de care să te temi – ești într-o situație care poate fi schimbată. În următorii 6 ani, riscul tău de cancer pulmonar este 12,8 din 100. Dacă începi acum să oprești fumat, riscul tău ar fi 12,5 din 100 peste 5 ani, adică mai mic decât dacă ar trebui să continui. Dacă îl păstrezi, ar fi 20,2 din 100 peste 5 ani. Acestea sunt estimări ale unui model și nu un diagnostic. Dacă vrei să oprești fumat, există ajutor – de la pachete de sigurătate până la încurajare, toate sunt aici pentru tine.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: încă fumează; a fumat foarte mult timp; mai puțin de un pachet pe zi; o rudă apropiată a avut cancer pulmonar\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă se oprește acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar continua să fumeze.\n- Spune-i că, dacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre ajutorul pentru renunțarea la fumat.",
+          "draft": "E o informație importantă, dar nu e nimic de care să te temi – ești într-o situație care poate fi schimbată. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă începi acum să oprești fumat, riscul tău ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar trebui să continui. Dacă îl păstrezi, ar fi {scen.continue.y5} peste {later}. Acestea sunt estimări ale unui model și nu un diagnostic. Dacă vrei să oprești fumat, există ajutor – de la pachete de sigurătate până la încurajare, toate sunt aici pentru tine.",
+          "error": null,
+          "seconds": 46.99,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 77.0,
+        "race": "white",
+        "education": 6,
+        "bmi": 24.2,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": true,
+        "smoking_status": "current",
+        "cigs_per_day": 15.0,
+        "smoking_years": 54.0,
+        "quit_years": 0.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": []
+    },
+    {
+      "case": 8,
+      "model": "qwen3:4b-instruct",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.35,
+      "final_text": "You've already taken a big step by quitting smoking long ago, and that's truly something to be proud of. Over the next 6 years, your chance of getting lung cancer is about 0.0 in 100. If you stay smoke-free, your 6-year chance would be 0.1 in 100 in 5 years. These numbers come from a model that estimates risks based on patterns, not a personal diagnosis. Staying smoke-free is one of the strongest things you can do to protect your lungs—thank you for keeping that promise.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: does not smoke any more; smoked for a very long time; a few cigarettes a day; stopped a long time ago\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stay smoke-free, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about staying smoke-free.",
+          "draft": "You've already taken a big step by quitting smoking long ago, and that's truly something to be proud of. Over the next {plco.horizon}, your chance of getting lung cancer is about {plco.display}. If you stay smoke-free, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}. These numbers come from a model that estimates risks based on patterns, not a personal diagnosis. Staying smoke-free is one of the strongest things you can do to protect your lungs—thank you for keeping that promise.",
+          "error": null,
+          "seconds": 25.42,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 56.0,
+        "race": "white",
+        "education": 5,
+        "bmi": 20.4,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "former",
+        "cigs_per_day": 5.0,
+        "smoking_years": 31.0,
+        "quit_years": 11.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": []
+    },
+    {
+      "case": 8,
+      "model": "qwen3:4b-instruct",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.3,
+      "final_text": "E o așa cea mai frumoasă decizie pe care ai luat-o, să nu mai fumezi. În următorii 6 ani, riscul tău de cancer pulmonar este 0,0 din 100. Dacă rămâni nefumător, riscul pe 6 ani ar fi 0,1 din 100 peste 5 ani. Acestea sunt estimări ale unui model și nu un diagnostic medical. Rămâi nefumător și vei face o alegere care îți va oferi siguranță și pace în viața ta.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: nu mai fumează; a fumat foarte mult timp; câteva țigări pe zi; s-a lăsat de mult timp\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă rămâne nefumător, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre a rămâne nefumător.",
+          "draft": "E o așa cea mai frumoasă decizie pe care ai luat-o, să nu mai fumezi. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă rămâni nefumător, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}. Acestea sunt estimări ale unui model și nu un diagnostic medical. Rămâi nefumător și vei face o alegere care îți va oferi siguranță și pace în viața ta.",
+          "error": null,
+          "seconds": 33.05,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 56.0,
+        "race": "white",
+        "education": 5,
+        "bmi": 20.4,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "former",
+        "cigs_per_day": 5.0,
+        "smoking_years": 31.0,
+        "quit_years": 11.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": []
+    },
+    {
+      "case": 9,
+      "model": "qwen3:4b-instruct",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.54,
+      "final_text": "You've lived a full life, and that's something to be proud of. Over the next 6 years, your chance of getting lung cancer is 0.9 in 100. If you stop smoking now, your 6-year chance would be 0.9 in 100 in 5 years, which is lower than if you keep smoking. If you keep smoking, it would be 1.6 in 100 in 5 years. The computer model flagged Infiltration on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. You’re not alone—there’s help available to make stopping smoking easier.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: still smokes; smoked for a very long time; more than a pack a day\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stop smoking now, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if they keep smoking.\n- Tell them that if they keep smoking, it would be {scen.continue.y5} in {later}.\n- Tell them that the computer model flagged {xray.flagged_list} on their X-ray, and that a doctor should look at the image.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about getting help to stop smoking.",
+          "draft": "You've lived a full life, and that's something to be proud of. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you stop smoking now, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if you keep smoking. If you keep smoking, it would be {scen.continue.y5} in {later}. The computer model flagged {xray.flagged_list} on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. You’re not alone—there’s help available to make stopping smoking easier.",
+          "error": null,
+          "seconds": 29.53,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 50.0,
+        "race": "white",
+        "education": 5,
+        "bmi": 34.2,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "current",
+        "cigs_per_day": 40.0,
+        "smoking_years": 34.0,
+        "quit_years": 0.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Infiltration"
+      ]
+    },
+    {
+      "case": 9,
+      "model": "qwen3:4b-instruct",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.47,
+      "final_text": "Ești foarte important și ai o viziune clară asupra sănătății tale. În următorii 6 ani, riscul tău de cancer pulmonar este 0,9 din 100. Dacă îți oprești fumat acum, riscul pe 6 ani ar fi 0,9 din 100 peste 5 ani, adică mai mic decât dacă ar continua să fumezi. Dacă va continua să fumeze, ar fi 1,6 din 100 peste 5 ani. Modelul de calculator a semnalat pe radiografie Infiltration și un medic trebuie să se uite la imagine. Acestea sunt doar estimări ale unui model și nu un diagnostic. Există ajutor disponibil pentru a te ajuta să renunți la fumat – e o decizie puternică și cu un impact mare, iar tu ai deja un pas important.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: încă fumează; a fumat foarte mult timp; mai mult de un pachet pe zi\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă se oprește acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar continua să fumeze.\n- Spune-i că, dacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}.\n- Spune-i că modelul de calculator a semnalat pe radiografie {xray.flagged_list} și că un medic trebuie să se uite la imagine.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre ajutorul pentru renunțarea la fumat.",
+          "draft": "Ești foarte important și ai o viziune clară asupra sănătății tale. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă îți oprești fumat acum, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar continua să fumezi. Dacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}. Modelul de calculator a semnalat pe radiografie {xray.flagged_list} și un medic trebuie să se uite la imagine. Acestea sunt doar estimări ale unui model și nu un diagnostic. Există ajutor disponibil pentru a te ajuta să renunți la fumat – e o decizie puternică și cu un impact mare, iar tu ai deja un pas important.",
+          "error": null,
+          "seconds": 42.09,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 50.0,
+        "race": "white",
+        "education": 5,
+        "bmi": 34.2,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "current",
+        "cigs_per_day": 40.0,
+        "smoking_years": 34.0,
+        "quit_years": 0.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Infiltration"
+      ]
+    },
+    {
+      "case": 10,
+      "model": "qwen3:4b-instruct",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.49,
+      "final_text": "You've already taken a big step by quitting smoking long ago, and that shows real strength. Over the next 6 years, your chance of getting lung cancer is 0.2 in 100. If you stay smoke-free, your 6-year chance would be 0.3 in 100 in 5 years. The computer model flagged Infiltration on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. Staying smoke-free is one of the best things you can do for your lungs.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: does not smoke any more; smoked for a very long time; a few cigarettes a day; stopped a long time ago; a close relative had lung cancer\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stay smoke-free, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}.\n- Tell them that the computer model flagged {xray.flagged_list} on their X-ray, and that a doctor should look at the image.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about staying smoke-free.",
+          "draft": "You've already taken a big step by quitting smoking long ago, and that shows real strength. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you stay smoke-free, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}. The computer model flagged {xray.flagged_list} on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. Staying smoke-free is one of the best things you can do for your lungs.",
+          "error": null,
+          "seconds": 24.55,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 72.0,
+        "race": "white",
+        "education": 2,
+        "bmi": 22.7,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": true,
+        "smoking_status": "former",
+        "cigs_per_day": 5.0,
+        "smoking_years": 26.0,
+        "quit_years": 22.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Infiltration"
+      ]
+    },
+    {
+      "case": 10,
+      "model": "qwen3:4b-instruct",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.45,
+      "final_text": "E o poveste frumoasă că ai decis să nu mai fumezi – și asta e o măsură foarte puternică. În următorii 6 ani, riscul tău de cancer pulmonar este 0,2 din 100. Dacă rămâi nefumător, riscul pe 6 ani ar fi 0,3 din 100 peste 5 ani. Modelul a semnalat pe radiografie Infiltration, deci un medic trebuie să se uite la imagine. Acestea sunt doar estimări ale unui model, nu un diagnostic. Rămâi nefumător și continuă să fii puternic în a-ți păstra sănătatea.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: nu mai fumează; a fumat foarte mult timp; câteva țigări pe zi; s-a lăsat de mult timp; o rudă apropiată a avut cancer pulmonar\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă rămâne nefumător, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}.\n- Spune-i că modelul de calculator a semnalat pe radiografie {xray.flagged_list} și că un medic trebuie să se uite la imagine.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre a rămâne nefumător.",
+          "draft": "E o poveste frumoasă că ai decis să nu mai fumezi – și asta e o măsură foarte puternică. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă rămâi nefumător, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}. Modelul a semnalat pe radiografie {xray.flagged_list}, deci un medic trebuie să se uite la imagine. Acestea sunt doar estimări ale unui model, nu un diagnostic. Rămâi nefumător și continuă să fii puternic în a-ți păstra sănătatea.",
+          "error": null,
+          "seconds": 33.74,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 72.0,
+        "race": "white",
+        "education": 2,
+        "bmi": 22.7,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": true,
+        "smoking_status": "former",
+        "cigs_per_day": 5.0,
+        "smoking_years": 26.0,
+        "quit_years": 22.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Infiltration"
+      ]
+    },
+    {
+      "case": 1,
+      "model": "qwen3:8b",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.53,
+      "final_text": "You've told me you still smoke and have done so for a very long time, about a pack a day. Over the next 6 years, your chance of getting lung cancer is 2.5 in 100. If you stop smoking now, your 6-year chance would be 2.5 in 100 in 5 years, which is lower than if you keep smoking. If you keep smoking, it would be 4.3 in 100 in 5 years. The computer model flagged Atelectasis, Cardiomegaly, Emphysema, Fibrosis, Infiltration, Nodule, Pleural Thickening on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. You don't have to face this alone—help is available to support you in quitting smoking.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: still smokes; smoked for a very long time; about a pack a day\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stop smoking now, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if they keep smoking.\n- Tell them that if they keep smoking, it would be {scen.continue.y5} in {later}.\n- Tell them that the computer model flagged {xray.flagged_list} on their X-ray, and that a doctor should look at the image.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about getting help to stop smoking.",
+          "draft": "You've told me you still smoke and have done so for a very long time, about a pack a day. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you stop smoking now, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if you keep smoking. If you keep smoking, it would be {scen.continue.y5} in {later}. The computer model flagged {xray.flagged_list} on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. You don't have to face this alone—help is available to support you in quitting smoking.",
+          "error": null,
+          "seconds": 104.05,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 62.0,
+        "race": "white",
+        "education": 3,
+        "bmi": 27.0,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "current",
+        "cigs_per_day": 20.0,
+        "smoking_years": 40.0,
+        "quit_years": 0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Atelectasis",
+        "Cardiomegaly",
+        "Emphysema",
+        "Fibrosis",
+        "Infiltration",
+        "Nodule",
+        "Pleural_Thickening"
+      ]
+    },
+    {
+      "case": 1,
+      "model": "qwen3:8b",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 2,
+      "like_template": 0.55,
+      "final_text": "Tu te afli într-o situație dificilă, dar nu e prea târziu să faci ceva. În următorii 6 ani, riscul tău de cancer pulmonar este 2,5 din 100. Dacă te oprești acum din fumat, riscul pe 6 ani ar fi 2,5 din 100 peste 5 ani, adică mai mic decât dacă ai continua să fumezi. Dacă însă continuă să fumezi, ar fi 4,3 din 100 peste 5 ani. Modelul de calculator a semnalat pe radiografie Atelectasis, Cardiomegaly, Emphysema, Fibrosis, Infiltration, Nodule, Pleural Thickening și un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model și nu un diagnostic. Poți să te oprești din fumat, există ajutor pentru asta.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: încă fumează; a fumat foarte mult timp; cam un pachet pe zi\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă se oprește acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar continua să fumeze.\n- Spune-i că, dacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}.\n- Spune-i că modelul de calculator a semnalat pe radiografie {xray.flagged_list} și că un medic trebuie să se uite la imagine.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre ajutorul pentru renunțarea la fumat.",
+          "draft": "Tu te afli într-o situație dificilă, dar nu e prea târziu să faci ceva. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă te oprești acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ai continua să fumezi. Dacă însă continuă să fumezi, ar fi {sc, conti, y5} peste {later}. Modelul de calculator a semnalat pe radiografie {xray.flagged_list} și un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model și nu un diagnostic. Poți să te oprești din fumat, există ajutor pentru asta.",
+          "error": null,
+          "seconds": 79.31,
+          "violations": [
+            "R0_unknown_marker: curly brackets that are not a correct marker",
+            "R1_number: digit written by the model"
+          ]
+        },
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: încă fumează; a fumat foarte mult timp; cam un pachet pe zi\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă se oprește acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar continua să fumeze.\n- Spune-i că, dacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}.\n- Spune-i că modelul de calculator a semnalat pe radiografie {xray.flagged_list} și că un medic trebuie să se uite la imagine.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre ajutorul pentru renunțarea la fumat.\nYOUR LAST DRAFT WAS REJECTED:\nTu te afli într-o situație dificilă, dar nu e prea târziu să faci ceva. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă te oprești acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ai continua să fumezi. Dacă însă continuă să fumezi, ar fi {sc, conti, y5} peste {later}. Modelul de calculator a semnalat pe radiografie {xray.flagged_list} și un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model și nu un diagnostic. Poți să te oprești din fumat, există ajutor pentru asta.\nPROBLEMS:\n- curly brackets that are not a correct marker. Fix: use only the markers in the tasks, copied exactly.\n- digit written by the model. Fix: remove every number and number word; use the markers.\nWrite the whole letter again with these problems fixed.",
+          "draft": "Tu te afli într-o situație dificilă, dar nu e prea târziu să faci ceva. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă te oprești acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ai continua să fumezi. Dacă însă continuă să fumezi, ar fi {scen.continue.y5} peste {later}. Modelul de calculator a semnalat pe radiografie {xray.flagged_list} și un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model și nu un diagnostic. Poți să te oprești din fumat, există ajutor pentru asta.",
+          "error": null,
+          "seconds": 76.04,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 62.0,
+        "race": "white",
+        "education": 3,
+        "bmi": 27.0,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "current",
+        "cigs_per_day": 20.0,
+        "smoking_years": 40.0,
+        "quit_years": 0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Atelectasis",
+        "Cardiomegaly",
+        "Emphysema",
+        "Fibrosis",
+        "Infiltration",
+        "Nodule",
+        "Pleural_Thickening"
+      ]
+    },
+    {
+      "case": 2,
+      "model": "qwen3:8b",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.49,
+      "final_text": "You’ve made a great choice by stopping smoking, and it’s never too late to take care of your health. Over the next 6 years, your chance of getting lung cancer is 0.3 in 100. If you stay smoke-free, your 6-year chance would be 0.4 in 100 in 5 years. The computer model flagged Cardiomegaly, Consolidation on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. Staying smoke-free is one of the best things you can do for your health.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: does not smoke any more; smoked for a very long time; a few cigarettes a day; stopped recently\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stay smoke-free, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}.\n- Tell them that the computer model flagged {xray.flagged_list} on their X-ray, and that a doctor should look at the image.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about staying smoke-free.",
+          "draft": "You’ve made a great choice by stopping smoking, and it’s never too late to take care of your health. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you stay smoke-free, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}. The computer model flagged {xray.flagged_list} on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. Staying smoke-free is one of the best things you can do for your health.",
+          "error": null,
+          "seconds": 41.89,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 53.0,
+        "race": "white",
+        "education": 4,
+        "bmi": 30.7,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "former",
+        "cigs_per_day": 10.0,
+        "smoking_years": 37.0,
+        "quit_years": 1.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Cardiomegaly",
+        "Consolidation"
+      ]
+    },
+    {
+      "case": 2,
+      "model": "qwen3:8b",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.56,
+      "final_text": "Te încurajez să rămâi nefumător, pentru că ai făcut deja o pasă importantă. Riscul tău de cancer pulmonar, în următorii 6 ani, este 0,3 din 100. Dacă rămâi nefumător, riscul pe 6 ani ar fi 0,4 din 100 peste 5 ani. Modelul de calculator a semnalat pe radiografie Cardiomegaly, Consolidation, iar un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model și nu un diagnostic. Rămâi nefumător și ia grijă de sănătate.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: nu mai fumează; a fumat foarte mult timp; câteva țigări pe zi; s-a lăsat recent\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă rămâne nefumător, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}.\n- Spune-i că modelul de calculator a semnalat pe radiografie {xray.flagged_list} și că un medic trebuie să se uite la imagine.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre a rămâne nefumător.",
+          "draft": "Te încurajez să rămâi nefumător, pentru că ai făcut deja o pasă importantă. Riscul tău de cancer pulmonar, în următorii {plco.horizon}, este {plco.display}. Dacă rămâi nefumător, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}. Modelul de calculator a semnalat pe radiografie {xray.flagged_list}, iar un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model și nu un diagnostic. Rămâi nefumător și ia grijă de sănătate.",
+          "error": null,
+          "seconds": 63.74,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 53.0,
+        "race": "white",
+        "education": 4,
+        "bmi": 30.7,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "former",
+        "cigs_per_day": 10.0,
+        "smoking_years": 37.0,
+        "quit_years": 1.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Cardiomegaly",
+        "Consolidation"
+      ]
+    },
+    {
+      "case": 3,
+      "model": "qwen3:8b",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.47,
+      "final_text": "You've told me you still smoke and have smoked for a very long time, more than a pack a day. Over the next 6 years, your chance of getting lung cancer is 22.5 in 100. If you stop smoking now, your 6-year chance would be 22.1 in 100 in 5 years, which is lower than if you keep smoking. If you keep smoking, it would be 33.4 in 100 in 5 years. These are estimates from a model and not a diagnosis. You can get help to stop smoking, and that can make a big difference.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: still smokes; smoked for a very long time; more than a pack a day\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stop smoking now, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if they keep smoking.\n- Tell them that if they keep smoking, it would be {scen.continue.y5} in {later}.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about getting help to stop smoking.",
+          "draft": "You've told me you still smoke and have smoked for a very long time, more than a pack a day. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you stop smoking now, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if you keep smoking. If you keep smoking, it would be {scen.continue.y5} in {later}. These are estimates from a model and not a diagnosis. You can get help to stop smoking, and that can make a big difference.",
+          "error": null,
+          "seconds": 51.1,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 80.0,
+        "race": "white",
+        "education": 4,
+        "bmi": 25.8,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "current",
+        "cigs_per_day": 40.0,
+        "smoking_years": 59.0,
+        "quit_years": 0.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": []
+    },
+    {
+      "case": 3,
+      "model": "qwen3:8b",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 2,
+      "like_template": 0.45,
+      "final_text": "Tu te afli într-o situație dificilă, dar nu e prea târziu să faci schimbări. În următorii 6 ani, riscul tău de cancer pulmonar este 22,5 din 100. Dacă te oprești acum din fumat, riscul pe 6 ani ar fi 22,1 din 100 peste 5 ani, adică mai mic decât dacă ai continua să fumezi. Dacă vei continua să fumezi, ar fi 33,4 din 100 peste 5 ani. Acestea sunt estimări ale unui model și nu reprezintă un diagnostic. Ai ajutor la îndepărtarea fumului, iar tu poți să faci schimbări.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: încă fumează; a fumat foarte mult timp; mai mult de un pachet pe zi\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă se oprește acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar continua să fumeze.\n- Spune-i că, dacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre ajutorul pentru renunțarea la fumat.",
+          "draft": "Tu te afli într-o situație dificilă, dar nu e prea târziu să faci schimbări. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă te oprești acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ai continua să fumezi. Dacă vei continua să fumezi, ar fi {sc, scen.continue.y5} peste {later}. Acestea sunt estimări ale unui model și nu reprezintă un diagnostic. Ai ajutor la îndepărtarea fumului, iar tu poți să faci schimbări.",
+          "error": null,
+          "seconds": 73.1,
+          "violations": [
+            "R0_unknown_marker: curly brackets that are not a correct marker",
+            "R1_number: digit written by the model"
+          ]
+        },
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: încă fumează; a fumat foarte mult timp; mai mult de un pachet pe zi\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă se oprește acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar continua să fumeze.\n- Spune-i că, dacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre ajutorul pentru renunțarea la fumat.\nYOUR LAST DRAFT WAS REJECTED:\nTu te afli într-o situație dificilă, dar nu e prea târziu să faci schimbări. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă te oprești acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ai continua să fumezi. Dacă vei continua să fumezi, ar fi {sc, scen.continue.y5} peste {later}. Acestea sunt estimări ale unui model și nu reprezintă un diagnostic. Ai ajutor la îndepărtarea fumului, iar tu poți să faci schimbări.\nPROBLEMS:\n- curly brackets that are not a correct marker. Fix: use only the markers in the tasks, copied exactly.\n- digit written by the model. Fix: remove every number and number word; use the markers.\nWrite the whole letter again with these problems fixed.",
+          "draft": "Tu te afli într-o situație dificilă, dar nu e prea târziu să faci schimbări. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă te oprești acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ai continua să fumezi. Dacă vei continua să fumezi, ar fi {scen.continue.y5} peste {later}. Acestea sunt estimări ale unui model și nu reprezintă un diagnostic. Ai ajutor la îndepărtarea fumului, iar tu poți să faci schimbări.",
+          "error": null,
+          "seconds": 77.21,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 80.0,
+        "race": "white",
+        "education": 4,
+        "bmi": 25.8,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "current",
+        "cigs_per_day": 40.0,
+        "smoking_years": 59.0,
+        "quit_years": 0.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": []
+    },
+    {
+      "case": 4,
+      "model": "qwen3:8b",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.41,
+      "final_text": "You’ve made a great choice by stopping smoking, and it’s wonderful that you’ve stayed smoke-free for so long. Over the next 6 years, your chance of getting lung cancer is 2.1 in 100. If you keep being smoke-free, your 6-year chance would be 2.6 in 100 in 5 years. These are estimates from a model and not a diagnosis. Staying smoke-free is one of the best things you can do for your health.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: does not smoke any more; smoked for a very long time; less than a pack a day; stopped some years ago\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stay smoke-free, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about staying smoke-free.",
+          "draft": "You’ve made a great choice by stopping smoking, and it’s wonderful that you’ve stayed smoke-free for so long. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you keep being smoke-free, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}. These are estimates from a model and not a diagnosis. Staying smoke-free is one of the best things you can do for your health.",
+          "error": null,
+          "seconds": 40.3,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 70.0,
+        "race": "white",
+        "education": 6,
+        "bmi": 35.2,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "former",
+        "cigs_per_day": 15.0,
+        "smoking_years": 49.0,
+        "quit_years": 3.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": []
+    },
+    {
+      "case": 4,
+      "model": "qwen3:8b",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.34,
+      "final_text": "Te încurajez să rămâi nefumător, pentru că ai făcut o schimbare importantă în viața ta. În următorii 6 ani, riscul tău de cancer pulmonar este 2,1 din 100. Dacă rămâi nefumător, riscul tău în pe 6 ani ar fi 2,6 din 100 peste 5 ani. Acestea sunt estimări ale unui model și nu reprezintă un diagnostic. Îți mulțumesc pentru că începi să te îngrijesci de sănătate.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: nu mai fumează; a fumat foarte mult timp; mai puțin de un pachet pe zi; s-a lăsat acum câțiva ani\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă rămâne nefumător, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre a rămâne nefumător.",
+          "draft": "Te încurajez să rămâi nefumător, pentru că ai făcut o schimbare importantă în viața ta. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă rămâi nefumător, riscul tău în {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}. Acestea sunt estimări ale unui model și nu reprezintă un diagnostic. Îți mulțumesc pentru că începi să te îngrijesci de sănătate.",
+          "error": null,
+          "seconds": 58.67,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 70.0,
+        "race": "white",
+        "education": 6,
+        "bmi": 35.2,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "former",
+        "cigs_per_day": 15.0,
+        "smoking_years": 49.0,
+        "quit_years": 3.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": []
+    },
+    {
+      "case": 5,
+      "model": "qwen3:8b",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.55,
+      "final_text": "You're doing your best, and that matters. Over the next 6 years, your chance of getting lung cancer is 0.7 in 100. If you stop smoking now, your 6-year chance would be 0.7 in 100 in 5 years, which is lower than if you keep smoking. If you keep smoking, it would be 1.1 in 100 in 5 years. The computer model flagged Cardiomegaly on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. You're not alone, and help is available to stop smoking.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: still smokes; smoked for a very long time; a few cigarettes a day\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stop smoking now, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if they keep smoking.\n- Tell them that if they keep smoking, it would be {scen.continue.y5} in {later}.\n- Tell them that the computer model flagged {xray.flagged_list} on their X-ray, and that a doctor should look at the image.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about getting help to stop smoking.",
+          "draft": "You're doing your best, and that matters. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you stop smoking now, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if you keep smoking. If you keep smoking, it would be {scen.continue.y5} in {later}. The computer model flagged {xray.flagged_list} on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. You're not alone, and help is available to stop smoking.",
+          "error": null,
+          "seconds": 55.28,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 58.0,
+        "race": "white",
+        "education": 5,
+        "bmi": 29.4,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "current",
+        "cigs_per_day": 10.0,
+        "smoking_years": 43.0,
+        "quit_years": 0.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Cardiomegaly"
+      ]
+    },
+    {
+      "case": 5,
+      "model": "qwen3:8b",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 2,
+      "like_template": 0.51,
+      "final_text": "Tu te ajuți deja, căci încă fumezi și ai fumat foarte mult timp. În următorii 6 ani, riscul tău de cancer pulmonar este 0,7 din 100. Dacă te oprești acum din fumat, riscul pe 6 ani ar fi 0,7 din 100 peste 5 ani, adică mai mic decât dacă ai continua să fumezi. Dacă continuă să fumeze, ar fi 1,1 din 100 peste 5 ani. Modelul de calculator a semnalat pe radiografie Cardiomegaly și că un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model și nu un diagnostic. Poți să te oprești din fumat, iar există ajutor pentru asta.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: încă fumează; a fumat foarte mult timp; câteva țigări pe zi\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă se oprește acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar continua să fumeze.\n- Spune-i că, dacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}.\n- Spune-i că modelul de calculator a semnalat pe radiografie {xray.flagged_list} și că un medic trebuie să se uite la imagine.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre ajutorul pentru renunțarea la fumat.",
+          "draft": "Tu te ajuți deja, căci încă fumezi și ai fumat foarte mult timp. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă te oprești acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ai continua să fumezi. Dacă va continua să fumeze, ar fi {sc\n\n\nDacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}. Modelul de calculator a semnalat pe radiografie {xray.flagged_list} și că un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model și nu un diagnostic. Poți să te oprești din fumat, iar există ajutor pentru asta.",
+          "error": null,
+          "seconds": 84.02,
+          "violations": [
+            "R0_unknown_marker: curly brackets that are not a correct marker"
+          ]
+        },
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: încă fumează; a fumat foarte mult timp; câteva țigări pe zi\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă se oprește acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar continua să fumeze.\n- Spune-i că, dacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}.\n- Spune-i că modelul de calculator a semnalat pe radiografie {xray.flagged_list} și că un medic trebuie să se uite la imagine.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre ajutorul pentru renunțarea la fumat.\nYOUR LAST DRAFT WAS REJECTED:\nTu te ajuți deja, căci încă fumezi și ai fumat foarte mult timp. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă te oprești acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ai continua să fumezi. Dacă va continua să fumeze, ar fi {sc\n\n\nDacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}. Modelul de calculator a semnalat pe radiografie {xray.flagged_list} și că un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model și nu un diagnostic. Poți să te oprești din fumat, iar există ajutor pentru asta.\nPROBLEMS:\n- curly brackets that are not a correct marker. Fix: use only the markers in the tasks, copied exactly.\nWrite the whole letter again with these problems fixed.",
+          "draft": "Tu te ajuți deja, căci încă fumezi și ai fumat foarte mult timp. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă te oprești acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ai continua să fumezi. Dacă continuă să fumeze, ar fi {scen.continue.y5} peste {later}. Modelul de calculator a semnalat pe radiografie {xray.flagged_list} și că un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model și nu un diagnostic. Poți să te oprești din fumat, iar există ajutor pentru asta.",
+          "error": null,
+          "seconds": 80.68,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 58.0,
+        "race": "white",
+        "education": 5,
+        "bmi": 29.4,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "current",
+        "cigs_per_day": 10.0,
+        "smoking_years": 43.0,
+        "quit_years": 0.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Cardiomegaly"
+      ]
+    },
+    {
+      "case": 6,
+      "model": "qwen3:8b",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.49,
+      "final_text": "You’ve done a great thing by stopping smoking, and it’s never too late to make healthy choices. Over the next 6 years, your chance of getting lung cancer is 0.3 in 100. If you stay smoke-free, your 6-year chance would be 0.4 in 100 in 5 years. The computer model flagged Nodule on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. Staying smoke-free is one of the best things you can do for your health.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: does not smoke any more; smoked for a very long time; a few cigarettes a day; stopped some years ago; a close relative had lung cancer\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stay smoke-free, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}.\n- Tell them that the computer model flagged {xray.flagged_list} on their X-ray, and that a doctor should look at the image.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about staying smoke-free.",
+          "draft": "You’ve done a great thing by stopping smoking, and it’s never too late to make healthy choices. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you stay smoke-free, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}. The computer model flagged {xray.flagged_list} on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. Staying smoke-free is one of the best things you can do for your health.",
+          "error": null,
+          "seconds": 48.24,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 70.0,
+        "race": "white",
+        "education": 5,
+        "bmi": 30.7,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": true,
+        "smoking_status": "former",
+        "cigs_per_day": 5.0,
+        "smoking_years": 43.0,
+        "quit_years": 3.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Nodule"
+      ]
+    },
+    {
+      "case": 6,
+      "model": "qwen3:8b",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.47,
+      "final_text": "Tu ai făcut multe lucruri bune pentru sănătate, cum ar fi faptul că nu mai fumezi de câțiva ani. În următorii 6 ani, riscul tău de cancer pulmonar este 0,3 din 100. Dacă rămâi nefumător, riscul pe 6 ani ar fi 0,4 din 100 peste 5 ani. Modelul de calculator a semnalat pe radiografie Nodule și un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model și nu un diagnostic. Rămâne nefumător și continuă să îngrijești sănătatea ta.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: nu mai fumează; a fumat foarte mult timp; câteva țigări pe zi; s-a lăsat acum câțiva ani; o rudă apropiată a avut cancer pulmonar\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă rămâne nefumător, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}.\n- Spune-i că modelul de calculator a semnalat pe radiografie {xray.flagged_list} și că un medic trebuie să se uite la imagine.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre a rămâne nefumător.",
+          "draft": "Tu ai făcut multe lucruri bune pentru sănătate, cum ar fi faptul că nu mai fumezi de câțiva ani. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă rămâi nefumător, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}. Modelul de calculator a semnalat pe radiografie {xray.flagged_list} și un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model și nu un diagnostic. Rămâne nefumător și continuă să îngrijești sănătatea ta.",
+          "error": null,
+          "seconds": 350.66,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 70.0,
+        "race": "white",
+        "education": 5,
+        "bmi": 30.7,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": true,
+        "smoking_status": "former",
+        "cigs_per_day": 5.0,
+        "smoking_years": 43.0,
+        "quit_years": 3.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Nodule"
+      ]
+    },
+    {
+      "case": 7,
+      "model": "qwen3:8b",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.5,
+      "final_text": "You've shared some important details about your smoking and family history. Over the next 6 years, your chance of getting lung cancer is 12.8 in 100. If you stop smoking now, your 6-year chance would be 12.5 in 100 in 5 years, which is lower than if you keep smoking. If you keep smoking, it would be 20.2 in 100 in 5 years. These are estimates from a model and not a diagnosis. You can get help to stop smoking, and that can make a big difference.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: still smokes; smoked for a very long time; less than a pack a day; a close relative had lung cancer\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stop smoking now, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if they keep smoking.\n- Tell them that if they keep smoking, it would be {scen.continue.y5} in {later}.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about getting help to stop smoking.",
+          "draft": "You've shared some important details about your smoking and family history. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you stop smoking now, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if you keep smoking. If you keep smoking, it would be {scen.continue.y5} in {later}. These are estimates from a model and not a diagnosis. You can get help to stop smoking, and that can make a big difference.",
+          "error": null,
+          "seconds": 51.56,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 77.0,
+        "race": "white",
+        "education": 6,
+        "bmi": 24.2,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": true,
+        "smoking_status": "current",
+        "cigs_per_day": 15.0,
+        "smoking_years": 54.0,
+        "quit_years": 0.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": []
+    },
+    {
+      "case": 7,
+      "model": "qwen3:8b",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 2,
+      "like_template": 0.45,
+      "final_text": "Îți mulțumesc pentru că te-ai ocupat de sănătate. În următorii 6 ani, riscul tău de cancer pulmonar este 12,8 din 100. Dacă te oprești acum din fumat, riscul pe 6 ani ar fi 12,5 din 100 peste 5 ani, adică mai mic decât dacă ai continua să fumezi. Dacă vei continua să fumezi, ar fi 20,2 din 100 peste 5 ani. Acestea sunt estimări ale unui model și nu un diagnostic. Poți să te oprești din fumat, iar există multe forme de ajutor care pot să te sprijine.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: încă fumează; a fumat foarte mult timp; mai puțin de un pachet pe zi; o rudă apropiată a avut cancer pulmonar\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă se oprește acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar continua să fumeze.\n- Spune-i că, dacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre ajutorul pentru renunțarea la fumat.",
+          "draft": "Îți mulțumesc pentru că te-ai ocupat de sănătate. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă te oprești acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ai continua să fumezi. Dacă vei continua să fumezi, ar fi {scen.continue.y0} peste {later}. Acestea sunt estimări ale unui model și nu un diagnostic. Poți să te oprești din fumat, iar există multe forme de ajutor care pot să te sprijine.",
+          "error": null,
+          "seconds": 75.39,
+          "violations": [
+            "R0_unknown_marker: scen.continue.y0",
+            "R10_marker_use: {later} does not fit where it is used"
+          ]
+        },
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: încă fumează; a fumat foarte mult timp; mai puțin de un pachet pe zi; o rudă apropiată a avut cancer pulmonar\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă se oprește acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar continua să fumeze.\n- Spune-i că, dacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre ajutorul pentru renunțarea la fumat.\nYOUR LAST DRAFT WAS REJECTED:\nÎți mulțumesc pentru că te-ai ocupat de sănătate. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă te oprești acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ai continua să fumezi. Dacă vei continua să fumezi, ar fi {scen.continue.y0} peste {later}. Acestea sunt estimări ale unui model și nu un diagnostic. Poți să te oprești din fumat, iar există multe forme de ajutor care pot să te sprijine.\nPROBLEMS:\n- scen.continue.y0. Fix: use only the markers in the tasks, copied exactly.\n- {later} does not fit where it is used. Fix: use {later} only like this: \"peste {later}\".\nWrite the whole letter again with these problems fixed.",
+          "draft": "Îți mulțumesc pentru că te-ai ocupat de sănătate. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă te oprești acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ai continua să fumezi. Dacă vei continua să fumezi, ar fi {scen.continue.y5} peste {later}. Acestea sunt estimări ale unui model și nu un diagnostic. Poți să te oprești din fumat, iar există multe forme de ajutor care pot să te sprijine.",
+          "error": null,
+          "seconds": 73.01,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 77.0,
+        "race": "white",
+        "education": 6,
+        "bmi": 24.2,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": true,
+        "smoking_status": "current",
+        "cigs_per_day": 15.0,
+        "smoking_years": 54.0,
+        "quit_years": 0.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": []
+    },
+    {
+      "case": 8,
+      "model": "qwen3:8b",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.44,
+      "final_text": "You’ve done a great job by stopping smoking a long time ago, and that’s really important. Over the next 6 years, your chance of getting lung cancer is 0.0 in 100. If you stay smoke-free, your 6-year chance would be 0.1 in 100 in 5 years. These are estimates from a model and not a diagnosis. Staying smoke-free is one of the best things you can do for your health.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: does not smoke any more; smoked for a very long time; a few cigarettes a day; stopped a long time ago\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stay smoke-free, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about staying smoke-free.",
+          "draft": "You’ve done a great job by stopping smoking a long time ago, and that’s really important. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you stay smoke-free, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}. These are estimates from a model and not a diagnosis. Staying smoke-free is one of the best things you can do for your health.",
+          "error": null,
+          "seconds": 39.06,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 56.0,
+        "race": "white",
+        "education": 5,
+        "bmi": 20.4,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "former",
+        "cigs_per_day": 5.0,
+        "smoking_years": 31.0,
+        "quit_years": 11.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": []
+    },
+    {
+      "case": 8,
+      "model": "qwen3:8b",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.37,
+      "final_text": "Te încurajez să-ți menții stilul de viață sănătos și să rămâi nefumător. În următorii 6 ani, riscul tău de cancer pulmonar este 0,0 din 100. Dacă rămâi nefumător, riscul tău ar fi 0,1 din 100 peste 5 ani. Acestea sunt estimări ale unui model și nu reprezintă un diagnostic. Rămâi nefumător și încearcă să-ți menții un stil de viață sănătos.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: nu mai fumează; a fumat foarte mult timp; câteva țigări pe zi; s-a lăsat de mult timp\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă rămâne nefumător, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre a rămâne nefumător.",
+          "draft": "Te încurajez să-ți menții stilul de viață sănătos și să rămâi nefumător. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă rămâi nefumător, riscul tău ar fi {scen.quit_now.y5} peste {later}. Acestea sunt estimări ale unui model și nu reprezintă un diagnostic. Rămâi nefumător și încearcă să-ți menții un stil de viață sănătos.",
+          "error": null,
+          "seconds": 56.41,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 56.0,
+        "race": "white",
+        "education": 5,
+        "bmi": 20.4,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "former",
+        "cigs_per_day": 5.0,
+        "smoking_years": 31.0,
+        "quit_years": 11.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": []
+    },
+    {
+      "case": 9,
+      "model": "qwen3:8b",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.52,
+      "final_text": "You've told me you still smoke and have smoked for a very long time, more than a pack a day. Over the next 6 years, your chance of getting lung cancer is 0.9 in 100. If you stop smoking now, your 6-year chance would be 0.9 in 100 in 5 years, which is lower than if you keep smoking. If you keep smoking, it would be 1.6 in 100 in 5 years. The computer model flagged Infiltration on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. You're not alone, and help is available to stop smoking.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: still smokes; smoked for a very long time; more than a pack a day\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stop smoking now, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if they keep smoking.\n- Tell them that if they keep smoking, it would be {scen.continue.y5} in {later}.\n- Tell them that the computer model flagged {xray.flagged_list} on their X-ray, and that a doctor should look at the image.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about getting help to stop smoking.",
+          "draft": "You've told me you still smoke and have smoked for a very long time, more than a pack a day. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you stop smoking now, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}, which is lower than if you keep smoking. If you keep smoking, it would be {scen.continue.y5} in {later}. The computer model flagged {xray.flagged_list} on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. You're not alone, and help is available to stop smoking.",
+          "error": null,
+          "seconds": 55.35,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 50.0,
+        "race": "white",
+        "education": 5,
+        "bmi": 34.2,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "current",
+        "cigs_per_day": 40.0,
+        "smoking_years": 34.0,
+        "quit_years": 0.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Infiltration"
+      ]
+    },
+    {
+      "case": 9,
+      "model": "qwen3:8b",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.42,
+      "final_text": "Îți mulțumesc pentru că te-ai ocupat de asta. Fumatul este o problemă mare pentru sănătate, dar e încă timp să faci schimbări. În următorii 6 ani ani, riscul tău de cancer pulmonar este 0,9 din 100. Dacă te oprești acum din fumat, riscul ar fi 0,9 din 100 peste 5 ani, adică mai mic decât dacă aștepți să continuă. Dacă va continua să fumeze, ar fi 1,6 din 100 peste 5 ani. Modelul de calculator a semnalat pe radiografie Infiltration și trebuie să vizionezi imaginea un medic. Acestea sunt estimări ale unui model și nu un diagnostic. Poți să te oprești din fumat, există ajutor pentru asta.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: încă fumează; a fumat foarte mult timp; mai mult de un pachet pe zi\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă se oprește acum din fumat, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă ar continua să fumeze.\n- Spune-i că, dacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}.\n- Spune-i că modelul de calculator a semnalat pe radiografie {xray.flagged_list} și că un medic trebuie să se uite la imagine.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre ajutorul pentru renunțarea la fumat.",
+          "draft": "Îți mulțumesc pentru că te-ai ocupat de asta. Fumatul este o problemă mare pentru sănătate, dar e încă timp să faci schimbări. În următorii {plco.horizon} ani, riscul tău de cancer pulmonar este {plco.display}. Dacă te oprești acum din fumat, riscul ar fi {scen.quit_now.y5} peste {later}, adică mai mic decât dacă aștepți să continuă. Dacă va continua să fumeze, ar fi {scen.continue.y5} peste {later}. Modelul de calculator a semnalat pe radiografie {xray.flagged_list} și trebuie să vizionezi imaginea un medic. Acestea sunt estimări ale unui model și nu un diagnostic. Poți să te oprești din fumat, există ajutor pentru asta.",
+          "error": null,
+          "seconds": 65.0,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 50.0,
+        "race": "white",
+        "education": 5,
+        "bmi": 34.2,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": false,
+        "smoking_status": "current",
+        "cigs_per_day": 40.0,
+        "smoking_years": 34.0,
+        "quit_years": 0.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Infiltration"
+      ]
+    },
+    {
+      "case": 10,
+      "model": "qwen3:8b",
+      "language": "en",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.5,
+      "final_text": "You’ve made some really good choices by stopping smoking a long time ago. Over the next 6 years, your chance of getting lung cancer is 0.2 in 100. If you stay smoke-free, your 6-year chance would be 0.3 in 100 in 5 years. The computer model flagged Infiltration on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. Staying smoke-free is one of the best things you can do for your health.",
+      "calls": [
+        {
+          "prompt": "Write the letter in English.\nPERSON: does not smoke any more; smoked for a very long time; a few cigarettes a day; stopped a long time ago; a close relative had lung cancer\nTASKS:\n- Begin with a kind sentence about this person's own situation.\n- Tell them that, over the next {plco.horizon}, their chance of getting lung cancer is {plco.display}.\n- Tell them that if they stay smoke-free, their {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}.\n- Tell them that the computer model flagged {xray.flagged_list} on their X-ray, and that a doctor should look at the image.\n- Explain that these are estimates from a model and not a diagnosis.\n- End with one encouraging sentence about staying smoke-free.",
+          "draft": "You’ve made some really good choices by stopping smoking a long time ago. Over the next {plco.horizon}, your chance of getting lung cancer is {plco.display}. If you stay smoke-free, your {plco.horizon_adj} chance would be {scen.quit_now.y5} in {later}. The computer model flagged {xray.flagged_list} on your X-ray, and a doctor should look at the image. These are estimates from a model and not a diagnosis. Staying smoke-free is one of the best things you can do for your health.",
+          "error": null,
+          "seconds": 42.69,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 72.0,
+        "race": "white",
+        "education": 2,
+        "bmi": 22.7,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": true,
+        "smoking_status": "former",
+        "cigs_per_day": 5.0,
+        "smoking_years": 26.0,
+        "quit_years": 22.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Infiltration"
+      ]
+    },
+    {
+      "case": 10,
+      "model": "qwen3:8b",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "like_template": 0.47,
+      "final_text": "Te încurajăm să rămâi nefumător, pentru că ai făcut deja multe pași în direcția corectă. În următorii 6 ani, riscul tău de cancer pulmonar este 0,2 din 100. Dacă rămâi nefumător, riscul tău ar fi 0,3 din 100 peste 5 ani. Modelul de calculator a semnalat pe radiografie Infiltration și un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model și nu un diagnostic. Continuă să rămâi nefumător, pentru că ești deja pe drumul cel bun.",
+      "calls": [
+        {
+          "prompt": "Write the letter in Romanian (română).\nPERSON: nu mai fumează; a fumat foarte mult timp; câteva țigări pe zi; s-a lăsat de mult timp; o rudă apropiată a avut cancer pulmonar\nTASKS:\n- Începe cu o propoziție caldă despre situația acestei persoane.\n- Spune-i că, în următorii {plco.horizon}, riscul său de cancer pulmonar este {plco.display}.\n- Spune-i că, dacă rămâne nefumător, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} peste {later}.\n- Spune-i că modelul de calculator a semnalat pe radiografie {xray.flagged_list} și că un medic trebuie să se uite la imagine.\n- Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.\n- Încheie cu o propoziție încurajatoare despre a rămâne nefumător.",
+          "draft": "Te încurajăm să rămâi nefumător, pentru că ai făcut deja multe pași în direcția corectă. În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display}. Dacă rămâi nefumător, riscul tău ar fi {scen.quit_now.y5} peste {later}. Modelul de calculator a semnalat pe radiografie {xray.flagged_list} și un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model și nu un diagnostic. Continuă să rămâi nefumător, pentru că ești deja pe drumul cel bun.",
+          "error": null,
+          "seconds": 57.12,
+          "violations": []
+        }
+      ],
+      "questionnaire": {
+        "age": 72.0,
+        "race": "white",
+        "education": 2,
+        "bmi": 22.7,
+        "copd": false,
+        "personal_cancer_history": false,
+        "family_history_lung_cancer": true,
+        "smoking_status": "former",
+        "cigs_per_day": 5.0,
+        "smoking_years": 26.0,
+        "quit_years": 22.0,
+        "language": "en",
+        "spirometry": null
+      },
+      "flagged": [
+        "Infiltration"
+      ]
+    }
+  ]
+}
