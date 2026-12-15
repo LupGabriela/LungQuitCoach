@@ -6,7 +6,7 @@ from .risk.plcom2012 import HORIZON_YEARS, PlcoInputs, as_in_100, in_validated_a
 from .risk.scenarios import YEARS, run_scenarios
 from .schemas import Questionnaire, XrayInfo
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
 LATER_YEAR = 5  # the explanation texts use the scenario values of this year
 
 
@@ -27,6 +27,19 @@ def _direction(a: float, b: float, tol: float = 1e-4) -> str:
     if b > a + tol:
         return "higher"
     return "similar"
+
+
+def describe_person(q: Questionnaire) -> dict:
+    """Background for a personal text, in coarse groups instead of numbers, because the LLM
+    must not write numbers. The group limits are design choices. A past cancer is left out
+    on purpose: a small model should not write about it."""
+    return {
+        "smoked": "very_long" if q.smoking_years >= 20 else "some_years",
+        "amount": ("few" if q.cigs_per_day <= 10 else "under_pack" if q.cigs_per_day < 18
+                   else "pack" if q.cigs_per_day <= 22 else "over_pack"),
+        "stopped": (None if q.smoking_status == "current" else "recently" if q.quit_years < 2
+                    else "some_years" if q.quit_years < 10 else "long_ago"),
+        "copd": q.copd, "family_history": q.family_history_lung_cancer}
 
 
 def build_result(q: Questionnaire, xray: XrayInfo | None = None) -> dict:
@@ -58,6 +71,7 @@ def build_result(q: Questionnaire, xray: XrayInfo | None = None) -> dict:
         "schema_version": SCHEMA_VERSION,
         "language": q.language,
         "smoking_status": q.smoking_status,
+        "person": describe_person(q),
         "plco": {
             "risk_6y": p,
             "display": as_in_100(p, q.language),

@@ -18,6 +18,8 @@ thesis error taxonomy:
   R9 missing_risk       the main result, {plco.display}, is not in the text
   R10 marker_use        marker in a place where its filled-in text makes no sense
   R11 comparison        quitting called "lower" without saying: than if you keep smoking
+  R12 form              run-on text without sentences, or the LLM talking about its task
+  R13 person            text that contradicts whether the person still smokes
 
 Known limits (reported in the thesis): synonyms that are not in the lists are
 missed; negation is handled by the direction, reassurance and finding rules
@@ -25,7 +27,7 @@ only; meaning errors that use none of the listed words are not caught (for
 example "your risk will return to its current level").
 
 Version history: v1 (E1 run 1), v2 / v2.1 (runs 2-4a), v3 (run 4b),
-v4 and v5 (after the first and second run with real LLMs, 15 Dec 2026): see git log.
+v4, v5 and v6 (after the first, second and third run with real LLMs, 15 Dec 2026): see git log.
 """
 from __future__ import annotations
 
@@ -111,7 +113,7 @@ DIAGNOSIS_RE = {
            r"\b(?:shows?|has|have|there are) (?:[\w-]+ )?signs? of (?:[\w-]+ )?"
            r"(?:damage|disease|cancer|illness)\b"],
     # v3: inflected forms (cancerul, tumoare, bolii ...)
-    "ro": [r"\b(?:ai|aveți|aveti)(?:\s+\S+){0,2}?\s+(?:cancer\w*|tumor\w*|tumoar\w*|boal\w*|boli\w*)",
+    "ro": [r"\b(?:ai|aveți|aveti)(?:\s+\S+){0,2}?\s+(?:cancer\w*|tumor\w*|tumoar\w*|boal\w*|boli\w*|bpoc)",
            r"\bdiagnosticat\w*\b",
            r"\b(?:arată|prezintă|există|are|au) (?:\S+ )?semne (?:de|ale) (?:\S+ )?"
            r"(?:afectare|deteriorare|boal\w*|boli\w*|cancer\w*)"],
@@ -124,6 +126,9 @@ NOT_MEAN_RE = {"en": re.compile(r"\bnot (?:\w+ )?mean (?:that )?you have\b"),
 # v4, R7: a sentence about X-ray findings must say that the computer model produced them
 MODEL_RE = {"en": re.compile(r"\b(?:model|computer|software|program|algorithm|ai)\b"),
             "ro": re.compile(r"\b(?:model|calculator|program|software|algoritm)\w*")}
+# v6, R7: words for things the LLM "sees" on the X-ray itself ("a spot in the left lower lobe")
+SEEN_RE = {"en": re.compile(r"\b(?:spots?|shadows?|abnormal\w*|unusual \w+|lobes?)\b"),
+           "ro": re.compile(r"\b(?:pat[ăa]|pete|umbr[ăe]|anormal\w*|anomali\w*|lob(?:ul|ii|i)?)\b")}
 PRESENCE_RE = {"en": re.compile(r"\b(?:present|shows?|found|seen|signs?|includes?|have|has)\b"),
                "ro": re.compile(r"\b(?:prezen\w*|arată|găsit\w*|văzut\w*|semne|includ\w*|ai|aveți)\b")}
 
@@ -133,6 +138,20 @@ LANGUAGE_WORDS = {
            "than", "with", "these", "be"},
     "ro": {"și", "să", "este", "de", "în", "dacă", "ta", "tău", "nu", "din", "sunt", "ar", "fi",
            "mai", "pe", "la", "cu", "un", "acum"},
+}
+
+# v6, R12 and R13
+MAX_SENTENCE_WORDS = 45
+ABOUT_TASK_RE = re.compile(r"\b(?:here is (?:a|the|your)|rewritten|revised (?:text|version|letter)|"
+                           r"previous draft|markers?|iată (?:textul|scrisoarea|o versiune))\b")
+WRONG_PERSON_RE = {
+    "current": {"en": re.compile(r"(?<!if )\byou(?:'re| are) (?:not a|no longer a|a former|an ex-?) ?smoker"
+                                 r"|\bas a former smoker"),
+                "ro": re.compile(r"\bnu (?:mai )?ești fumăto|\b(?:ești|ca) (?:un )?fost fumăto")},
+    "former": {"en": re.compile(r"\bif you (?:stop|quit) smoking|\bif you (?:keep|continue) smoking"
+                                r"|\bif you continue to smoke"),
+               "ro": re.compile(r"\bdacă (?:te oprești|renunți|te lași)"
+                                r"|\bdacă (?:vei continua|continui) să fumezi")},
 }
 
 # v5, R11: after quitting, the risk is lower than if the person keeps smoking, but often
@@ -206,6 +225,10 @@ def _swapped_scenario(sentence: str, lang: str) -> str | None:
         if compare.search(sentence[before[-1][0] if before else 0:m.start()]):
             topic = []  # "... compared with {value} if you keep smoking"
         cue = topic[-1] if topic else after[0] if after else None
+        # v6: "lower than if you keep smoking, which would be {value}"
+        if (before and before[-1][1] == m.group(1)
+                and re.search(r"\b(?:which|care)\b|\(", sentence[before[-1][0]:m.start()])):
+            continue
         if cue and cue[1] != m.group(1):
             return f"{m.group(0)} is the value of another choice"
     return None
@@ -263,6 +286,9 @@ def verify(draft: str, result: dict) -> list[Violation]:
     for m in MARKER_RE.findall(draft):
         if m not in allowed:
             v.append(Violation("R0_unknown_marker", m))
+    # v6: "{scen.continue.y+5}" is not a marker, so it would be shown to the person as it is
+    if re.search(r"[{}]", MARKER_RE.sub(" ", draft)):
+        v.append(Violation("R0_unknown_marker", "curly brackets that are not a correct marker"))
 
     low = MARKER_RE.sub(lambda mm: f" mk:{mm.group(1)} ", draft).lower()
     low_words = MARKER_RE.sub(" ", draft).lower()
@@ -362,6 +388,8 @@ def verify(draft: str, result: dict) -> list[Violation]:
 
     # R6: diagnosis-like statements
     r6_text = NOT_MEAN_RE[lang].sub(" ", low_words)
+    if result.get("person", {}).get("copd"):  # v6: the person told us about it
+        r6_text = re.sub(r"\b(?:copd|bpoc)\b", " ", r6_text)
     for pat in DIAGNOSIS_RE[lang]:
         m = re.search(pat, r6_text)
         if m:
@@ -395,6 +423,10 @@ def verify(draft: str, result: dict) -> list[Violation]:
         if ("{xray.flagged_list}" in sent or named) and not MODEL_RE[lang].search(sent):
             v.append(Violation("R7_finding", "say that the computer model flagged the X-ray items"))
             break
+        seen = SEEN_RE[lang].search(sent)
+        if seen:
+            v.append(Violation("R7_finding", f"'{seen.group(0)}' is not in the result"))
+            break
 
     # R8: language
     other = "ro" if lang == "en" else "en"
@@ -418,6 +450,20 @@ def verify(draft: str, result: dict) -> list[Violation]:
         if misuse:
             v.append(Violation("R10_marker_use", misuse))
             break
+
+    # R12: form
+    about = ABOUT_TASK_RE.search(low_words)
+    if about:
+        v.append(Violation("R12_form", f"'{about.group(0)}' is about the task"))
+    elif any(len(re.findall(r"[^\W\d_]+", MARKER_RE.sub(" ", s))) > MAX_SENTENCE_WORDS
+             for s in _sentences(draft)) or draft.lstrip()[:1].islower():
+        v.append(Violation("R12_form", "sentences without capital letters or full stops"))
+
+    # R13: does the person still smoke?
+    status = result.get("smoking_status")
+    wrong = WRONG_PERSON_RE[status][lang].search(low_words) if status in WRONG_PERSON_RE else None
+    if wrong:
+        v.append(Violation("R13_person", f"'{wrong.group(0)}' is wrong for this person"))
     return v
 
 

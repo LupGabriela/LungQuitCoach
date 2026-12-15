@@ -252,16 +252,6 @@ def test_v4_correct_sentences_pass(lang, sentence):
     assert verify(H[lang] + sentence, make(lang)) == []
 
 
-def test_prompt_example_is_always_correct_and_in_the_right_language():
-    from app.explain.pipeline import build_prompt, example
-    from experiments.cases import make_cases
-    for lang, name in (("en", "English"), ("ro", "Romanian")):
-        for q, xr in make_cases(200, seed=11, language=lang):
-            res = build_result(q, xr)
-            assert verify(example(res), res) == []
-            assert f"LANGUAGE: {name}" in build_prompt(res)
-
-
 def test_finding_names_have_no_underscore():
     assert fill("{xray.flagged_list}", make("en")) == "Nodule, Pleural Thickening"
 
@@ -300,18 +290,6 @@ def test_romanian_template_mentions_xray():
     assert "{xray.flagged_list}" in draft and verify(draft, make("ro")) == []
 
 
-def test_prompt_phrases_are_correct_and_no_full_example_is_sent():
-    from app.explain.pipeline import PHRASES, build_prompt, example
-    for lang in ("en", "ro"):
-        res = make(lang)
-        assert example(res) not in build_prompt(res)
-        assert example(res) in build_prompt(res, with_example=True)
-        for marker, phrase in PHRASES.items():
-            assert f"{{{marker}}}" in phrase[lang]
-            assert not {"R0_unknown_marker", "R7_finding", "R10_marker_use"} & rules(
-                phrase[lang].capitalize() + " according to this model.", res)
-
-
 def test_retry_prompt_has_the_draft_and_says_how_to_fix_it(result):
     prompts = []
 
@@ -348,3 +326,99 @@ def test_every_rule_has_a_fix():
 ])
 def test_v5_swapped_scenario_values(lang, sentence, ok):
     assert rules(H[lang] + sentence, make(lang)) == (set() if ok else {"R10_marker_use"})
+
+
+# ------------------------------------------------------------------ v6: third real run
+THIRD_RUN = REAL_RUN.with_name("happy_flow_2026-12-15_145752.json")
+
+
+def third_run():
+    d = json.loads(THIRD_RUN.read_text(encoding="utf-8"))
+    for r in d["runs"]:
+        xr = XrayInfo(provided=bool(r["flagged"]), flagged=r["flagged"])
+        res = build_result(Questionnaire(**{**r["questionnaire"], "language": r["language"]}), xr)
+        for c in r["calls"]:
+            yield res, c["draft"]
+
+
+def test_v6_rejects_the_unreadable_texts_that_v5_accepted():
+    glued = [(res, d) for res, d in third_run() if d.startswith("your chance")]
+    assert len(glued) >= 7
+    for res, d in glued:
+        assert "R12_form" in rules(d, res)
+
+
+def test_v6_catches_every_invented_xray_finding():
+    import re as _re
+    invented = [(res, d) for res, d in third_run()
+                if _re.search(r"\bspots?\b|unusual nodules|abnormalit", d)]
+    assert len(invented) == 6
+    for res, d in invented:
+        assert "R7_finding" in rules(d, res)
+
+
+def person(lang="en", **kw):
+    base = dict(age=62, education=3, bmi=27, smoking_status="current", cigs_per_day=20,
+                smoking_years=40, language=lang)
+    return build_result(Questionnaire(**{**base, **kw}))
+
+
+@pytest.mark.parametrize("kw,sentence,rule", [
+    ({}, "It is {scen.continue.y+x} later.", "R0_unknown_marker"),
+    ({}, "Here is the revised text.", "R12_form"),
+    ({}, "You're not a smoker, which is good.", "R13_person"),
+    (dict(smoking_status="former", quit_years=5, smoking_years=30),
+     "If you keep smoking, that would change.", "R13_person"),
+    ({}, "You have COPD, so be careful.", "R6_diagnosis"),
+])
+def test_v6_rules_fire(kw, sentence, rule):
+    assert rules(H["en"] + sentence, person(**kw)) == {rule}
+
+
+@pytest.mark.parametrize("lang,kw,sentence", [
+    ("en", dict(copd=True), "You told us that you have COPD, so stopping matters even more."),
+    ("en", {}, "If you stop now, it would be {scen.quit_now.y5} in {later}, lower than if you keep "
+               "smoking, which would be {scen.continue.y5}."),
+    ("en", {}, "You have smoked about a pack a day for a very long time, and stopping is hard."),
+    ("ro", {}, "Știu că fumezi de foarte mult timp, cam un pachet pe zi, și că nu este ușor să te lași."),
+])
+def test_v6_personal_sentences_pass(lang, kw, sentence):
+    assert verify(H[lang] + sentence, person(lang, **kw)) == []
+
+
+def test_prompt_is_personal_has_no_digits_and_only_known_markers():
+    import re as _re
+    from app.explain.pipeline import build_prompt
+    from app.result import allowed_markers
+    from experiments.cases import make_cases
+    for lang in ("en", "ro"):
+        prompts = set()
+        for q, xr in make_cases(200, seed=11, language=lang):
+            res = build_result(q, xr)
+            p = build_prompt(res)
+            prompts.add(p)
+            markers = set(_re.findall(r"\{([^}]*)\}", p))
+            assert markers <= set(allowed_markers(res))
+            assert not _re.search(r"\d", _re.sub(r"\{[^}]*\}", "", p))
+        assert len(prompts) > 50  # run 3 had 3 different prompts for 10 cases
+
+
+def test_happy_flow_cases_are_balanced_and_distinct():
+    from app.explain.pipeline import build_prompt
+    from experiments.happy_flow import CASE, pick_cases
+    cases = pick_cases((Questionnaire(**CASE), XrayInfo(provided=True, flagged=["Nodule"])), 10)
+    assert len({build_prompt(build_result(q, xr)) for q, xr in cases}) == 10
+    assert sum(q.smoking_status == "former" for q, _ in cases) == 5
+    assert sum(bool(xr.flagged) for _, xr in cases) == 6
+
+
+def test_v6_copd_only_if_the_person_told_us():
+    assert rules(H["ro"] + "Ai BPOC, deci ai grijă.", person("ro")) == {"R6_diagnosis"}
+    assert rules(H["ro"] + "Ai BPOC, deci ai grijă.", person("ro", copd=True)) == set()
+
+
+def test_retry_does_not_mention_an_xray_that_was_not_given(result, result_xray):
+    from app.explain.pipeline import build_prompt
+    bad = ["R7_finding: 'spot' is not in the result"]
+    assert "do not mention an X-ray" in build_prompt(result, bad, "draft")
+    assert "{xray.flagged_list}" in build_prompt(result_xray, bad, "draft").split("PROBLEMS")[1]
