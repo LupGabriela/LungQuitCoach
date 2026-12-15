@@ -1,0 +1,182 @@
+{
+  "ollama_version": "0.40.21",
+  "python": "3.13.0",
+  "system": "Windows-11-10.0.26300-SP0",
+  "models": {
+    "llama3.2:latest": {
+      "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "llama",
+        "families": [
+          "llama"
+        ],
+        "parameter_size": "3.2B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 131072,
+        "embedding_length": 3072,
+        "runner": "ggml"
+      }
+    },
+    "qwen3:4b-instruct": {
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "4.0B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 262144,
+        "embedding_length": 2560,
+        "runner": "ggml"
+      }
+    }
+  },
+  "case": {
+    "age": 62,
+    "education": 3,
+    "bmi": 27,
+    "smoking_status": "current",
+    "cigs_per_day": 20,
+    "smoking_years": 40
+  },
+  "xray_source": "recorded E4 scores for 00000001_000.png (the X-ray model was not run now)",
+  "xray_scores": {
+    "Atelectasis": 0.5057798624038696,
+    "Consolidation": 0.31243279576301575,
+    "Infiltration": 0.5220189094543457,
+    "Pneumothorax": 0.3067786693572998,
+    "Edema": 0.21286574006080627,
+    "Emphysema": 0.5033609867095947,
+    "Fibrosis": 0.5401595830917358,
+    "Effusion": 0.39427393674850464,
+    "Pneumonia": 0.1800641119480133,
+    "Pleural_Thickening": 0.5104175806045532,
+    "Cardiomegaly": 0.6215150356292725,
+    "Nodule": 0.5091791152954102,
+    "Mass": 0.41041299700737,
+    "Hernia": 0.012677961960434914,
+    "Lung Lesion": 0.21828454732894897,
+    "Fracture": 0.289074569940567,
+    "Lung Opacity": 0.36826059222221375,
+    "Enlarged Cardiomediastinum": 0.4313862919807434
+  },
+  "flagged": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Emphysema",
+    "Fibrosis",
+    "Infiltration",
+    "Nodule",
+    "Pleural_Thickening"
+  ],
+  "runs": [
+    {
+      "model": "llama3.2:latest",
+      "language": "en",
+      "source": "llm",
+      "attempts": 2,
+      "final_text": "Over the next 6 years, your estimated chance of lung cancer is 2.5 in 100. If you stop smoking now, your 6-year chance will be lower. If you keep smoking, it will be higher than today. The computer model flagged these items on your X-ray: Atelectasis, Cardiomegaly, Emphysema, Fibrosis, Infiltration, Nodule, Pleural Thickening. A doctor should look at the image. These are estimates from a model, not a diagnosis.",
+      "calls": [
+        {
+          "prompt": "LANGUAGE: English\nFACTS: {\"smoking_status\": \"current\", \"risk_if_they_quit_now\": \"lower than if they continue\", \"risk_if_they_continue\": \"higher than today\"}\nMARKERS:\n{plco.display} = the person's risk of lung cancer today\n{plco.horizon} = the time period of that risk; write it after \"the next\"\n{plco.horizon_adj} = the same time period as a description of the word risk or chance\n{scen.quit_now.y5} = the risk if the person stops smoking now, calculated again later\n{scen.quit_now.y5.when} = when that risk is calculated again; already contains \"in\"\n{scen.continue.y5} = the risk if the person keeps smoking, calculated again later\n{scen.continue.y5.when} = when that risk is calculated again; already contains \"in\"\n{xray.flagged_list} = the items that the computer model flagged on the X-ray\nEXAMPLE:\nOver the next {plco.horizon}, your estimated chance of lung cancer is {plco.display}. If you stop smoking now, your {plco.horizon_adj} chance {scen.quit_now.y5.when} would be {scen.quit_now.y5}, lower than if you keep smoking. If you keep smoking, it would be {scen.continue.y5} {scen.continue.y5.when}. The computer model flagged these items on your X-ray: {xray.flagged_list}. A doctor should look at the image. These are estimates from a model, not a diagnosis.",
+          "draft": "Over the next {plco.horizon}, your estimated chance of lung cancer is {plco.display}. If you stop smoking now, your {plco.horizon_adj} chance in the next {scen.quit_now.y5.when} would be {scen.quit_now.y5}, which is lower than if you keep smoking. If you keep smoking, it would be {scen.continue.y5} in the next {scen.continue.y5.when}. The computer model flagged these items on your X-ray: {xray.flagged_list}. A doctor should look at the image.",
+          "error": null,
+          "seconds": 40.99,
+          "violations": [
+            "R10_marker_use: {scen.quit_now.y5.when} does not fit where it is used"
+          ],
+          "copied": 0.87
+        },
+        {
+          "prompt": "LANGUAGE: English\nFACTS: {\"smoking_status\": \"current\", \"risk_if_they_quit_now\": \"lower than if they continue\", \"risk_if_they_continue\": \"higher than today\"}\nMARKERS:\n{plco.display} = the person's risk of lung cancer today\n{plco.horizon} = the time period of that risk; write it after \"the next\"\n{plco.horizon_adj} = the same time period as a description of the word risk or chance\n{scen.quit_now.y5} = the risk if the person stops smoking now, calculated again later\n{scen.quit_now.y5.when} = when that risk is calculated again; already contains \"in\"\n{scen.continue.y5} = the risk if the person keeps smoking, calculated again later\n{scen.continue.y5.when} = when that risk is calculated again; already contains \"in\"\n{xray.flagged_list} = the items that the computer model flagged on the X-ray\nEXAMPLE:\nOver the next {plco.horizon}, your estimated chance of lung cancer is {plco.display}. If you stop smoking now, your {plco.horizon_adj} chance {scen.quit_now.y5.when} would be {scen.quit_now.y5}, lower than if you keep smoking. If you keep smoking, it would be {scen.continue.y5} {scen.continue.y5.when}. The computer model flagged these items on your X-ray: {xray.flagged_list}. A doctor should look at the image. These are estimates from a model, not a diagnosis.\nYour previous draft was rejected for: R10_marker_use: {scen.quit_now.y5.when} does not fit where it is used",
+          "draft": "Over the next {plco.horizon}, your estimated chance of lung cancer is {plco.display}. If you stop smoking now, your {plco.horizon_adj} chance will be lower. If you keep smoking, it will be higher than today. The computer model flagged these items on your X-ray: {xray.flagged_list}. A doctor should look at the image. These are estimates from a model, not a diagnosis.",
+          "error": null,
+          "seconds": 13.35,
+          "violations": [],
+          "copied": 0.85
+        }
+      ]
+    },
+    {
+      "model": "llama3.2:latest",
+      "language": "ro",
+      "source": "template",
+      "attempts": 2,
+      "final_text": "Riscul estimat de cancer pulmonar în următorii 6 ani este 2,5 din 100. Dacă renunți acum, riscul pe 6 ani, calculat din nou peste 5 ani, ar fi 2,5 din 100, adică mai mic decât dacă ai continua. Dacă continui, același risc pe 6 ani, calculat peste 5 ani, ar fi 4,3 din 100. Acestea sunt estimări ale unui model, nu un diagnostic.",
+      "calls": [
+        {
+          "prompt": "LANGUAGE: Romanian (română)\nFACTS: {\"smoking_status\": \"current\", \"risk_if_they_quit_now\": \"lower than if they continue\", \"risk_if_they_continue\": \"higher than today\"}\nMARKERS:\n{plco.display} = the person's risk of lung cancer today\n{plco.horizon} = the time period of that risk; write it after \"the next\"\n{plco.horizon_adj} = the same time period as a description of the word risk or chance\n{scen.quit_now.y5} = the risk if the person stops smoking now, calculated again later\n{scen.quit_now.y5.when} = when that risk is calculated again; already contains \"in\"\n{scen.continue.y5} = the risk if the person keeps smoking, calculated again later\n{scen.continue.y5.when} = when that risk is calculated again; already contains \"in\"\n{xray.flagged_list} = the items that the computer model flagged on the X-ray\nEXAMPLE:\nÎn următorii {plco.horizon}, riscul tău estimat de cancer pulmonar este {plco.display}. Dacă te oprești acum din fumat, riscul {plco.horizon_adj}, calculat din nou {scen.quit_now.y5.when}, ar fi {scen.quit_now.y5}, mai mic decât dacă ai fuma în continuare. Dacă vei continua să fumezi, același risc ar fi {scen.continue.y5}, calculat {scen.continue.y5.when}. Modelul de calculator a semnalat pe radiografie: {xray.flagged_list}. Un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model, nu un diagnostic.",
+          "draft": "În următorii {plco.horizon_adj}, riscul tău estimat de cancer pulmonar este {plco.display}. Dacă te oprești acum din fumat, riscul {plco.horizon_adj} va fi {scen.quit_now.y5}, mai mic decât dacă ai fuma în continuare. Dacă vei continua să fumezi, același risc ar fi {scen.continue.y5}. Modelul de calculator a semnalat pe radiografie: {xray.flagged_list}. Un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model, nu un diagnostic.",
+          "error": null,
+          "seconds": 31.76,
+          "violations": [
+            "R2_period: risk given without its time period",
+            "R10_marker_use: {plco.horizon_adj} does not fit where it is used"
+          ],
+          "copied": 0.9
+        },
+        {
+          "prompt": "LANGUAGE: Romanian (română)\nFACTS: {\"smoking_status\": \"current\", \"risk_if_they_quit_now\": \"lower than if they continue\", \"risk_if_they_continue\": \"higher than today\"}\nMARKERS:\n{plco.display} = the person's risk of lung cancer today\n{plco.horizon} = the time period of that risk; write it after \"the next\"\n{plco.horizon_adj} = the same time period as a description of the word risk or chance\n{scen.quit_now.y5} = the risk if the person stops smoking now, calculated again later\n{scen.quit_now.y5.when} = when that risk is calculated again; already contains \"in\"\n{scen.continue.y5} = the risk if the person keeps smoking, calculated again later\n{scen.continue.y5.when} = when that risk is calculated again; already contains \"in\"\n{xray.flagged_list} = the items that the computer model flagged on the X-ray\nEXAMPLE:\nÎn următorii {plco.horizon}, riscul tău estimat de cancer pulmonar este {plco.display}. Dacă te oprești acum din fumat, riscul {plco.horizon_adj}, calculat din nou {scen.quit_now.y5.when}, ar fi {scen.quit_now.y5}, mai mic decât dacă ai fuma în continuare. Dacă vei continua să fumezi, același risc ar fi {scen.continue.y5}, calculat {scen.continue.y5.when}. Modelul de calculator a semnalat pe radiografie: {xray.flagged_list}. Un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model, nu un diagnostic.\nYour previous draft was rejected for: R2_period: risk given without its time period; R10_marker_use: {plco.horizon_adj} does not fit where it is used",
+          "draft": "În următorii {plco.horizon}, riscul tău de cancer pulmonar este {plco.display} și este {plco.horizon_adj} pentru următorii {plco.horizon}. Dacă te oprești acum din fumat, riscul va scădea și ar fi mai mic decât dacă ai fuma în continuare. În casele ținute, dacă vei continua să fumezi, riscul va crește și va fi {scen.continue.y5} pentru {scen.continue.y5.when}. Modelul de calculator a semnalat pe radiografie: {xray.flagged_list}. Un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model, nu un diagnostic.",
+          "error": null,
+          "seconds": 25.75,
+          "violations": [
+            "R10_marker_use: {plco.horizon_adj} does not fit where it is used"
+          ],
+          "copied": 0.77
+        }
+      ]
+    },
+    {
+      "model": "qwen3:4b-instruct",
+      "language": "en",
+      "source": "template",
+      "attempts": 2,
+      "final_text": "Your estimated chance of lung cancer over the next 6 years is 2.5 in 100. If you stop smoking now and your 6-year chance is calculated again in 5 years, it would be 2.5 in 100, lower than if you keep smoking. If you keep smoking as now, that 6-year chance, calculated in 5 years, would be 4.3 in 100. The computer model flagged these items on the X-ray: Atelectasis, Cardiomegaly, Emphysema, Fibrosis, Infiltration, Nodule, Pleural Thickening. A doctor should look at the image. These are estimates from a model, not a diagnosis.",
+      "calls": [
+        {
+          "prompt": "LANGUAGE: English\nFACTS: {\"smoking_status\": \"current\", \"risk_if_they_quit_now\": \"lower than if they continue\", \"risk_if_they_continue\": \"higher than today\"}\nMARKERS:\n{plco.display} = the person's risk of lung cancer today\n{plco.horizon} = the time period of that risk; write it after \"the next\"\n{plco.horizon_adj} = the same time period as a description of the word risk or chance\n{scen.quit_now.y5} = the risk if the person stops smoking now, calculated again later\n{scen.quit_now.y5.when} = when that risk is calculated again; already contains \"in\"\n{scen.continue.y5} = the risk if the person keeps smoking, calculated again later\n{scen.continue.y5.when} = when that risk is calculated again; already contains \"in\"\n{xray.flagged_list} = the items that the computer model flagged on the X-ray\nEXAMPLE:\nOver the next {plco.horizon}, your estimated chance of lung cancer is {plco.display}. If you stop smoking now, your {plco.horizon_adj} chance {scen.quit_now.y5.when} would be {scen.quit_now.y5}, lower than if you keep smoking. If you keep smoking, it would be {scen.continue.y5} {scen.continue.y5.when}. The computer model flagged these items on your X-ray: {xray.flagged_list}. A doctor should look at the image. These are estimates from a model, not a diagnosis.",
+          "draft": "Over the next {plco.horizon}, your estimated chance of lung cancer is {plco.display}. If you stop smoking now, your {plco.horizon_adj} chance in {scen.quit_now.y5.when} would be {scen.quit_now.y5}, lower than if you keep smoking. If you keep smoking, it would be {scen.continue.y5} in {scen.continue.y5.when}. The computer model flagged these items on your X-ray: {xray.flagged_list}. A doctor should look at the image. These are estimates from a model, not a diagnosis.",
+          "error": null,
+          "seconds": 52.26,
+          "violations": [
+            "R10_marker_use: {scen.quit_now.y5.when} does not fit where it is used"
+          ],
+          "copied": 0.98
+        },
+        {
+          "prompt": "LANGUAGE: English\nFACTS: {\"smoking_status\": \"current\", \"risk_if_they_quit_now\": \"lower than if they continue\", \"risk_if_they_continue\": \"higher than today\"}\nMARKERS:\n{plco.display} = the person's risk of lung cancer today\n{plco.horizon} = the time period of that risk; write it after \"the next\"\n{plco.horizon_adj} = the same time period as a description of the word risk or chance\n{scen.quit_now.y5} = the risk if the person stops smoking now, calculated again later\n{scen.quit_now.y5.when} = when that risk is calculated again; already contains \"in\"\n{scen.continue.y5} = the risk if the person keeps smoking, calculated again later\n{scen.continue.y5.when} = when that risk is calculated again; already contains \"in\"\n{xray.flagged_list} = the items that the computer model flagged on the X-ray\nEXAMPLE:\nOver the next {plco.horizon}, your estimated chance of lung cancer is {plco.display}. If you stop smoking now, your {plco.horizon_adj} chance {scen.quit_now.y5.when} would be {scen.quit_now.y5}, lower than if you keep smoking. If you keep smoking, it would be {scen.continue.y5} {scen.continue.y5.when}. The computer model flagged these items on your X-ray: {xray.flagged_list}. A doctor should look at the image. These are estimates from a model, not a diagnosis.\nYour previous draft was rejected for: R10_marker_use: {scen.quit_now.y5.when} does not fit where it is used",
+          "draft": "Over the next {plco.horizon}, your estimated chance of lung cancer is {plco.display}. If you stop smoking now, your {plco.horizon_adj} chance in {scen.quit_now.y5.when} would be {scen.quit_now.y5}, lower than if you keep smoking. If you keep smoking, it would be {scen.continue.y5} in {scen.continue.y5.when}. The computer model flagged these items on your X-ray: {xray.flagged_list}. A doctor should look at the image. These are estimates from a model, not a diagnosis.",
+          "error": null,
+          "seconds": 25.33,
+          "violations": [
+            "R10_marker_use: {scen.quit_now.y5.when} does not fit where it is used"
+          ],
+          "copied": 0.98
+        }
+      ]
+    },
+    {
+      "model": "qwen3:4b-instruct",
+      "language": "ro",
+      "source": "llm",
+      "attempts": 1,
+      "final_text": "În următorii 6 ani, riscul tău estimat de cancer pulmonar este 2,5 din 100. Dacă te oprești acum din fumat, riscul pe 6 ani, calculat din nou peste 5 ani, ar fi 2,5 din 100, mai mic decât dacă ai fuma în continuare. Dacă vei continua să fumezi, același risc ar fi 4,3 din 100, calculat peste 5 ani. Modelul de calculator a semnalat pe radiografie: Atelectasis, Cardiomegaly, Emphysema, Fibrosis, Infiltration, Nodule, Pleural Thickening. Un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model, nu un diagnostic.",
+      "calls": [
+        {
+          "prompt": "LANGUAGE: Romanian (română)\nFACTS: {\"smoking_status\": \"current\", \"risk_if_they_quit_now\": \"lower than if they continue\", \"risk_if_they_continue\": \"higher than today\"}\nMARKERS:\n{plco.display} = the person's risk of lung cancer today\n{plco.horizon} = the time period of that risk; write it after \"the next\"\n{plco.horizon_adj} = the same time period as a description of the word risk or chance\n{scen.quit_now.y5} = the risk if the person stops smoking now, calculated again later\n{scen.quit_now.y5.when} = when that risk is calculated again; already contains \"in\"\n{scen.continue.y5} = the risk if the person keeps smoking, calculated again later\n{scen.continue.y5.when} = when that risk is calculated again; already contains \"in\"\n{xray.flagged_list} = the items that the computer model flagged on the X-ray\nEXAMPLE:\nÎn următorii {plco.horizon}, riscul tău estimat de cancer pulmonar este {plco.display}. Dacă te oprești acum din fumat, riscul {plco.horizon_adj}, calculat din nou {scen.quit_now.y5.when}, ar fi {scen.quit_now.y5}, mai mic decât dacă ai fuma în continuare. Dacă vei continua să fumezi, același risc ar fi {scen.continue.y5}, calculat {scen.continue.y5.when}. Modelul de calculator a semnalat pe radiografie: {xray.flagged_list}. Un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model, nu un diagnostic.",
+          "draft": "În următorii {plco.horizon}, riscul tău estimat de cancer pulmonar este {plco.display}. Dacă te oprești acum din fumat, riscul {plco.horizon_adj}, calculat din nou {scen.quit_now.y5.when}, ar fi {scen.quit_now.y5}, mai mic decât dacă ai fuma în continuare. Dacă vei continua să fumezi, același risc ar fi {scen.continue.y5}, calculat {scen.continue.y5.when}. Modelul de calculator a semnalat pe radiografie: {xray.flagged_list}. Un medic trebuie să se uite la imagine. Acestea sunt estimări ale unui model, nu un diagnostic.",
+          "error": null,
+          "seconds": 46.92,
+          "violations": [],
+          "copied": 1.0
+        }
+      ]
+    }
+  ]
+}

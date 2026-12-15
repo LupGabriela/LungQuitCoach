@@ -8,5 +8,5 @@ services:
     environment:
       - LLM_BACKEND=${LLM_BACKEND:-template}   # set to "ollama" to use a local model
       - OLLAMA_HOST=${OLLAMA_HOST:-http://host.docker.internal:11434}
-      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3:4b}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3:4b-instruct}
     restart: unless-stopped

@@ -87,5 +87,5 @@ def allowed_markers(result: dict) -> dict[str, str]:
                                                  else f"peste {yr} ani")
     xr = result["xray"]
     if xr["provided"] and xr["flagged"]:
-        m["xray.flagged_list"] = ", ".join(xr["flagged"])
+        m["xray.flagged_list"] = ", ".join(xr["flagged"]).replace("_", " ")
     return m

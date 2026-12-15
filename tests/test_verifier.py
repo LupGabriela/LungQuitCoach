@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 
 from app.explain.pipeline import explain
@@ -178,3 +181,86 @@ def test_v3_romanian():
     assert "R6_diagnosis" in rules(h + "Ai cancerul pulmonar.", res)
     assert "R5_reassurance" in rules(h + "Ești în afara oricărui pericol.", res)
     assert "R1_number" in rules(h + "O mie de oameni.", res)
+
+
+# ------------------------------------------------------------------ v4: real LLM drafts
+REAL_RUN = Path(__file__).parents[1] / "experiments/results/happy_flow_2026-12-15_142642.json"
+
+
+def real_drafts():
+    d = json.loads(REAL_RUN.read_text(encoding="utf-8"))
+    xr = XrayInfo(provided=True, flagged=d["flagged"],
+                  not_flagged=[k for k in d["xray_scores"] if k not in d["flagged"]])
+    return [(build_result(Questionnaire(**d["case"], language=r["language"]), xr), c["draft"])
+            for r in d["runs"] for c in r["calls"]]
+
+
+H = {"en": "Your chance of lung cancer over the next {plco.horizon} is {plco.display}. ",
+     "ro": "Riscul tău de cancer pulmonar în următorii {plco.horizon} este {plco.display}. "}
+
+
+def make(language):
+    q = Questionnaire(age=62, education=3, bmi=27, smoking_status="current", cigs_per_day=20,
+                      smoking_years=40, language=language)
+    return build_result(q, XrayInfo(provided=True, flagged=["Nodule", "Pleural_Thickening"]))
+
+
+def test_v4_rejects_every_draft_of_the_first_real_run():
+    drafts = real_drafts()
+    assert len(drafts) == 6
+    for res, draft in drafts:
+        assert verify(draft, res), draft
+
+
+def test_v4_direction_false_alarms_fixed():
+    # regression: "changes grow by {...when}" and lines without a full stop
+    for res, draft in real_drafts():
+        assert "R4_direction" not in rules(draft, res)
+
+
+@pytest.mark.parametrize("lang,sentence,rule", [
+    ("ro", "If you quit now, your risk would be lower.", "R8_language"),
+    ("en", "Dacă te oprești acum, riscul este mai mic.", "R8_language"),
+    ("en", "Your lung health shows signs of damage.", "R6_diagnosis"),
+    ("ro", "Plămânii tăi prezintă semne de afectare.", "R6_diagnosis"),
+    ("en", "Your X-ray findings include {xray.flagged_list}.", "R7_finding"),
+    ("ro", "Ai {xray.flagged_list} la plămâni.", "R7_finding"),
+    ("en", "Quit within the next {scen.quit_now.y5} hours.", "R10_marker_use"),
+    ("en", "Your risk is higher than {plco.horizon}.", "R10_marker_use"),
+    ("en", "{scen.quit_now.y3.when} to {scen.quit_now.y7.when}.", "R10_marker_use"),
+    ("ro", "Riscul tău este mai mare decât {plco.horizon}.", "R10_marker_use"),
+])
+def test_v4_rules_fire(lang, sentence, rule):
+    res = make(lang)
+    assert verify(H[lang], res) == []
+    assert rules(H[lang] + sentence, res) == {rule}
+
+
+def test_v4_missing_risk(result):
+    assert rules("If you quit now, your risk goes down.", result) == {"R9_missing_risk"}
+
+
+@pytest.mark.parametrize("lang,sentence", [
+    ("en", "If you quit, your {plco.horizon_adj} lung cancer risk would be {scen.quit_now.y5} "
+           "{scen.quit_now.y5.when}."),
+    ("en", "The computer model flagged {xray.flagged_list}. This does not mean you have a disease."),
+    ("ro", "Dacă renunți acum, riscul {plco.horizon_adj} ar fi {scen.quit_now.y5} "
+           "{scen.quit_now.y5.when}, mai mic decât dacă fumezi în continuare."),
+    ("ro", "Calculatorul a marcat câteva elemente: {xray.flagged_list}. Asta nu înseamnă că ai cancer."),
+])
+def test_v4_correct_sentences_pass(lang, sentence):
+    assert verify(H[lang] + sentence, make(lang)) == []
+
+
+def test_prompt_example_is_always_correct_and_in_the_right_language():
+    from app.explain.pipeline import build_prompt, example
+    from experiments.cases import make_cases
+    for lang, name in (("en", "English"), ("ro", "Romanian")):
+        for q, xr in make_cases(200, seed=11, language=lang):
+            res = build_result(q, xr)
+            assert verify(example(res), res) == []
+            assert f"LANGUAGE: {name}" in build_prompt(res)
+
+
+def test_finding_names_have_no_underscore():
+    assert fill("{xray.flagged_list}", make("en")) == "Nodule, Pleural Thickening"

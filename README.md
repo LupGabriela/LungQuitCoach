@@ -23,7 +23,7 @@ fictional cases and public, de-identified images.
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
-python -m pytest                                         # 86 tests
+python -m pytest                                         # 105 tests
 uvicorn app.main:app --reload                            # API docs: http://localhost:8000/docs
                                                          # 3D viewer: http://localhost:8000/viewer/
 ```
@@ -35,20 +35,24 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements-xray.txt
 ```
 
-Optional local LLM: install Ollama, run `ollama pull qwen3:4b`, then start the API with
+Optional local LLM: install Ollama, run `ollama pull qwen3:4b-instruct`, then start the API with
 `LLM_BACKEND=ollama`. Without it the API always uses the checked template.
 
 ## Experiments (case study)
 
 ```bash
-python -m experiments.e1_verifier --n 100 --seed 2026 --tag run4b_v3  # verifier vs baseline
+python -m experiments.e1_verifier --n 100 --seed 2026 --tag run5_v4   # verifier vs baseline
+python -m experiments.happy_flow                           # one case with real local LLMs (Ollama)
 python -m experiments.e4_xray_robustness IMG1.png IMG2.png # score change under 18 degradations
 python -m experiments.e5_timing --n 100                    # run time + template readability
 ```
 
 Results are written to `experiments/results/`. All E1 runs are kept on purpose: run 1 used
 verifier v1, runs 2–3 v2 / v2.1, run 4a v2.1 on the new unseen sets (test_c, correct_b), and
-run 4b verifier v3 (see the git log for what changed and why).
+run 4b verifier v3 (see the git log for what changed and why). Verifier v4 was written after the first
+run with real LLMs (`happy_flow_2026-12-15_142642.json`, kept as the "before" run): v3 accepted three
+unusable texts. Run 5 repeats E1 with v4; its scores are the same as run 4b, because the planted E1
+errors do not contain the mistakes the real models made.
 
 The two X-ray images used in E4 are NIH ChestX-ray14 images shipped in the TorchXRayVision
 repository's `tests/` folder (`00000001_000.png`, `00027426_000.png`). Copy them into

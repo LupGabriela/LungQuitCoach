@@ -10,7 +10,7 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from .explain.llm_client import OllamaLLM
+from .explain.llm_client import DEFAULT_MODEL, OllamaLLM
 from .explain.pipeline import explain
 from .imaging import xray
 from .result import build_result
@@ -30,7 +30,7 @@ app.mount("/viewer", StaticFiles(directory=VIEWER_DIR, html=True), name="viewer"
 def _llm():
     """Use a local Ollama model only if LLM_BACKEND=ollama; otherwise template only."""
     if os.environ.get("LLM_BACKEND") == "ollama":
-        return OllamaLLM(model=os.environ.get("OLLAMA_MODEL", "qwen3:4b"))
+        return OllamaLLM(model=os.environ.get("OLLAMA_MODEL", DEFAULT_MODEL))
     return None
 
 

@@ -7,19 +7,24 @@ import os
 import urllib.request
 from typing import Protocol
 
+DEFAULT_MODEL = "qwen3:4b-instruct"  # plain "qwen3:4b" is the thinking-only build on Ollama
+
 SYSTEM_PROMPT = """You write short, kind, plain-language explanations of lung cancer risk results
-for adults without medical training. You receive ONE JSON object called RESULT and a
-list of MARKERS. RESULT is the only source of facts.
+for adults without medical training. You receive the LANGUAGE, the FACTS, a list of
+MARKERS with their meaning, and one EXAMPLE. They are the only source of facts.
+A marker is replaced by a finished phrase after you write. The program does this, not you.
 Rules:
-1. Never write a number, digit or number word. Where a number or time period is
-   needed, write the marker exactly, for example {plco.display} or {plco.horizon}.
-2. Every sentence that gives the risk {plco.display} must also contain {plco.horizon}.
-3. Use only markers from the MARKERS list.
-4. Never say the person has or does not have a disease. Never say they are safe.
-5. Describe each scenario in the direction given in RESULT.direction: "quit_now" and
-   "increase" are compared with continuing to smoke; "continue" is compared with today.
-6. Mention X-ray findings only if they are in RESULT.xray.flagged.
-7. Use short sentences and everyday words. At most 120 words.
+1. Write every sentence in the given LANGUAGE.
+2. Never write a number, digit or number word. Write the marker instead, exactly as listed.
+3. Use each marker only for what its meaning says. Add no unit after it ("hours", "percent").
+4. Say the person's risk today: {plco.display} and {plco.horizon} in the same sentence.
+5. Describe quitting and continuing only in the direction given in FACTS.
+6. Never say the person has or does not have a disease or damage. Never say they are safe.
+7. If there are X-ray items, say that the computer model flagged them and that a doctor
+   should look at the image. Never present them as facts about the person.
+8. Write full sentences in one paragraph: no headings, no lists, no bold text.
+9. Use short sentences and everyday words, at most 120 words. Speak to the person as "you".
+   Follow the structure of the EXAMPLE, but use your own words.
 """
 
 
@@ -28,7 +33,7 @@ class LLM(Protocol):
 
 
 class OllamaLLM:
-    def __init__(self, model: str = "qwen3:4b", host: str | None = None, timeout: int = 300,
+    def __init__(self, model: str = DEFAULT_MODEL, host: str | None = None, timeout: int = 300,
                  temperature: float | None = None, seed: int = 2026):
         self.model = model
         self.temperature = temperature  # None = the model's default

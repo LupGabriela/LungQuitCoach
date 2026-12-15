@@ -3,8 +3,9 @@
 Runs one FICTIONAL case in English and Romanian through the same pipeline as the API
 and saves every raw draft, also the rejected ones, with the rules it broke and the time.
 
-Run: python -m experiments.happy_flow --models llama3.2
-     python -m experiments.happy_flow --models llama3.2 --image path/to/xray.png
+Run: python -m experiments.happy_flow
+     python -m experiments.happy_flow --image path/to/xray.png
+"copied" is how much of a draft matches the example in the prompt (1.0 = word for word).
 Without --image, the scores recorded in experiment E4 for 00000001_000.png are used.
 Writes experiments/results/happy_flow_<date>_<time>.json
 """
@@ -12,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import difflib
 import json
 import os
 import platform
@@ -21,8 +23,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from app.explain.llm_client import OllamaLLM
-from app.explain.pipeline import explain
+from app.explain.llm_client import DEFAULT_MODEL, OllamaLLM
+from app.explain.pipeline import example, explain
 from app.explain.verifier import verify
 from app.imaging import xray
 from app.result import build_result
@@ -44,7 +46,7 @@ class RecordingLLM:
 
     def generate(self, prompt: str) -> str:
         t0 = time.perf_counter()
-        call: dict = {"draft": None, "error": None}
+        call: dict = {"prompt": prompt, "draft": None, "error": None}
         self.calls.append(call)
         try:
             call["draft"] = self.llm.generate(prompt)
@@ -101,11 +103,14 @@ def main(models: list[str], image: str | None) -> int:
             for c in llm.calls:
                 c["violations"] = ([str(v) for v in verify(c["draft"], result)]
                                    if c["draft"] is not None else None)
+                c["copied"] = (round(difflib.SequenceMatcher(
+                    None, example(result).split(), c["draft"].split(), autojunk=False).ratio(), 2)
+                    if c["draft"] is not None else None)
             runs.append({"model": name, "language": lang, "source": exp.source,
                          "attempts": exp.attempts, "final_text": exp.text, "calls": llm.calls})
             print(f"\n=== {name} [{lang}] -> {exp.source}, attempts: {exp.attempts}")
             for i, c in enumerate(llm.calls, 1):
-                print(f"  try {i} ({c['seconds']} s): {c['error'] or c['violations'] or 'accepted'}")
+                print(f"  try {i} ({c['seconds']} s, copied {c['copied']}): {c['error'] or c['violations'] or 'accepted'}")
             print("  " + exp.text)
 
     OUT.mkdir(exist_ok=True)
@@ -125,7 +130,7 @@ if __name__ == "__main__":
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")  # Romanian letters in the Windows console
     ap = argparse.ArgumentParser()
-    ap.add_argument("--models", nargs="+", default=["llama3.2"])
+    ap.add_argument("--models", nargs="+", default=["llama3.2", DEFAULT_MODEL])
     ap.add_argument("--image", help="chest X-ray file; needs requirements-xray.txt")
     a = ap.parse_args()
     sys.exit(main(a.models, a.image))

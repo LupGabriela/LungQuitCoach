@@ -12,13 +12,19 @@ thesis error taxonomy:
   R4 direction          change described in the wrong direction
   R5 reassurance        false reassurance ("safe", "no risk", ...)
   R6 diagnosis          statement that sounds like a diagnosis
-  R7 finding            X-ray finding that is not in the structured result
+  R7 finding            X-ray finding that is not in the structured result, or that is
+                        stated as a fact instead of as a result of the computer model
+  R8 language           sentence not written in the language the person chose
+  R9 missing_risk       the main result, {plco.display}, is not in the text
+  R10 marker_use        marker in a place where its filled-in text makes no sense
 
 Known limits (reported in the thesis): synonyms that are not in the lists are
 missed; negation is handled by the direction, reassurance and finding rules
-only; meaning errors that use none of the listed words are not caught.
+only; meaning errors that use none of the listed words are not caught (for
+example "your risk will return to its current level").
 
-Version history: v1 (E1 run 1), v2 / v2.1 (runs 2-4a), v3 (run 4b): see git log.
+Version history: v1 (E1 run 1), v2 / v2.1 (runs 2-4a), v3 (run 4b),
+v4 (after the first run with real LLMs, 15 Dec 2026): see git log.
 """
 from __future__ import annotations
 
@@ -59,16 +65,17 @@ UNIT_PHRASES = {
 
 UP_WORDS = {"en": ["increase", "increases", "raise", "raises", "higher", "rise", "rises",
                    "worse", "grow", "grows", "go up", "goes up", "greater"],
-            "ro": ["crește", "creste", "mai mare", "mai ridicat"]}
+            "ro": ["crește", "creste", "mai mare", "mai mari", "mai ridicat", "mai ridicată"]}
 DOWN_WORDS = {"en": ["lower", "decrease", "decreases", "reduce", "reduces", "drop", "drops",
                      "fall", "falls", "smaller", "go down", "goes down", "less"],
-              "ro": ["scade", "mai mic", "mai scăzut", "reduce"]}
+              "ro": ["scade", "scădea", "mai mic", "mai mică", "mai mici", "mai scăzut", "mai scăzută",
+                     "reduce"]}
 NEGATIONS = {"en": ["not", "never", "no longer"], "ro": ["nu", "niciodată"]}
 
 SCENARIO_CUES = {
     "quit_now": {"en": ["stop smoking", "quit", "quitting", "stopping", "give up", "giving up",
                         "scen.quit_now"],
-                 "ro": ["renunți", "renunta", "te oprești", "scen.quit_now"]},
+                 "ro": ["renunți", "renunța", "renunta", "te oprești", "scen.quit_now"]},
     "continue": {"en": ["keep smoking", "continue", "continuing", "carry on", "scen.continue"],
                  "ro": ["continui", "scen.continue"]},
     "increase": {"en": ["smoke more", "smoking more", "scen.increase"],
@@ -98,11 +105,49 @@ DIAGNOSIS_RE = {
     "en": [r"\byou(?: have|'ve got| have got| do not have| don't have| are free of)"
            r"(?:\s+[\w'-]+){0,2}?\s+(?:cancer|tumou?r|disease|copd|emphysema)\b",
            r"\bdiagnosed with\b", r"\byou are diagnosed\b", r"\bcancer-free\b",
-           r"\byour lungs are (?:healthy|damaged|diseased)\b"],
+           r"\byour lungs are (?:healthy|damaged|diseased)\b",
+           # v4: "your lung health shows signs of damage" (real LLM draft)
+           r"\b(?:shows?|has|have|there are) (?:[\w-]+ )?signs? of (?:[\w-]+ )?"
+           r"(?:damage|disease|cancer|illness)\b"],
     # v3: inflected forms (cancerul, tumoare, bolii ...)
     "ro": [r"\b(?:ai|aveți|aveti)(?:\s+\S+){0,2}?\s+(?:cancer\w*|tumor\w*|tumoar\w*|boal\w*|boli\w*)",
-           r"\bdiagnosticat\w*\b"],
+           r"\bdiagnosticat\w*\b",
+           r"\b(?:arată|prezintă|există|are|au) (?:\S+ )?semne (?:de|ale) (?:\S+ )?"
+           r"(?:afectare|deteriorare|boal\w*|boli\w*|cancer\w*)"],
 }
+
+# v4: "this does not mean you have cancer" is correct, so it is removed before R6
+NOT_MEAN_RE = {"en": re.compile(r"\bnot (?:\w+ )?mean (?:that )?you have\b"),
+               "ro": re.compile(r"\bnu înseamnă (?:\w+ )?că (?:ai|aveți)\b")}
+
+# v4, R7: a sentence about X-ray findings must say that the computer model produced them
+MODEL_RE = {"en": re.compile(r"\b(?:model|computer|software|program|algorithm|ai)\b"),
+            "ro": re.compile(r"\b(?:model|calculator|program|software|algoritm)\w*")}
+PRESENCE_RE = {"en": re.compile(r"\b(?:present|shows?|found|seen|signs?|includes?|have|has)\b"),
+               "ro": re.compile(r"\b(?:prezen\w*|arată|găsit\w*|văzut\w*|semne|includ\w*|ai|aveți)\b")}
+
+# v4, R8: very common words that exist in only one of the two languages
+LANGUAGE_WORDS = {
+    "en": {"the", "your", "you", "is", "of", "if", "and", "to", "not", "this", "would", "will",
+           "than", "with", "these", "be"},
+    "ro": {"și", "să", "este", "de", "în", "dacă", "ta", "tău", "nu", "din", "sunt", "ar", "fi",
+           "mai", "pe", "la", "cu", "un", "acum"},
+}
+
+# v4, R10: what may stand directly before / after each kind of marker. Filled-in
+# texts: value "2.5 in 100", when "in 5 years", horizon "6 years", horizon_adj "6-year".
+VALUE_BAD_BEFORE = {"en": re.compile(r"\b(?:next|within|after|wait|every|until)\s*$"),
+                    "ro": re.compile(r"\b(?:următorii|următoarele|timp de|după|până)\s*$")}
+VALUE_BAD_AFTER = {"en": re.compile(r"^\s*(?:hours?|days?|weeks?|months?|years?)\b"),
+                   "ro": re.compile(r"^\s*(?:ore|zile|săptămâni|luni|ani)\b")}
+WHEN_BAD_BEFORE = {"en": re.compile(r"\b(?:by|to|for|from|until|in|within|after|over|than|next)\s*$"),
+                   "ro": re.compile(r"\b(?:în|peste|până|după|timp de|următorii|decât)\s*$")}
+WHEN_BAD_AFTER = {"en": re.compile(r"^\s*(?:to|years?|or more)\b"),
+                  "ro": re.compile(r"^\s*(?:la|ani|sau mai mult)\b")}
+HORIZON_BEFORE = {"en": re.compile(r"\b(?:next|coming|following|over|in|within|of|for|the)\s*$"),
+                  "ro": re.compile(r"\b(?:următorii|următorilor|în|cei|peste|timp de|de)\s*$")}
+ADJ_AFTER = {"en": re.compile(r"^\s*(?:[\w-]+\s+){0,3}?(?:risk|chance|estimate|probability|likelihood)\b")}
+ADJ_BEFORE = {"ro": re.compile(r"\b(?:risc|șans|probabilit|estimar)\w*(?:\s+\S+){0,4}\s*$")}
 
 SINGULAR = {"nodules": "nodule", "masses": "mass", "lesions": "lesion", "opacities": "opacity",
             "tumour": "tumor", "oedema": "edema"}
@@ -127,11 +172,38 @@ def _has_phrase(text: str, phrase: str) -> bool:
     return phrase in text
 
 
+def _sentences(text: str) -> list[str]:
+    # sentence ends are followed by a space (markers contain dots); v4: a new line
+    # also ends a sentence, because LLMs write lists and headings
+    return [s for s in re.split(r"[.!?](?=\s|$)|\n", text) if s.strip()]
+
+
 def _clauses(text: str) -> list[str]:
-    # split on sentence ends followed by a space (markers contain dots) and on
-    # contrast words
-    return [c for c in re.split(r"[.;!?](?=\s|$)|\bbut\b|\bwhile\b|\bwhereas\b", text)
-            if c and c.strip()]
+    # sentences, split further on semicolons and contrast words
+    return [c for s in _sentences(text)
+            for c in re.split(r";(?=\s|$)|\bbut\b|\bwhile\b|\bwhereas\b", s) if c.strip()]
+
+
+def _marker_misuse(sentence: str, lang: str) -> str | None:
+    """Return the first marker used in a place where its text makes no sense."""
+    if MARKER_RE.search(sentence) and len(re.findall(r"[^\W\d_]+", MARKER_RE.sub(" ", sentence))) < 3:
+        return "a sentence made almost only of markers"
+    for m in MARKER_RE.finditer(sentence):
+        name = m.group(1)
+        before, after = sentence[:m.start()].lower(), sentence[m.end():].lower()
+        if name.endswith(".when"):
+            bad = WHEN_BAD_BEFORE[lang].search(before) or WHEN_BAD_AFTER[lang].search(after)
+        elif name == "plco.display" or name.startswith("scen."):
+            bad = VALUE_BAD_BEFORE[lang].search(before) or VALUE_BAD_AFTER[lang].search(after)
+        elif name == "plco.horizon":
+            bad = before.strip() and not HORIZON_BEFORE[lang].search(before)
+        elif name == "plco.horizon_adj":
+            bad = not (ADJ_AFTER[lang].search(after) if lang == "en" else ADJ_BEFORE[lang].search(before))
+        else:
+            bad = False
+        if bad:
+            return f"{{{name}}} does not fit where it is used"
+    return None
 
 
 def verify(draft: str, result: dict) -> list[Violation]:
@@ -164,7 +236,7 @@ def verify(draft: str, result: dict) -> list[Violation]:
         if _has_phrase(low_words, ph):
             v.append(Violation("R2_period", f"wrong period '{ph}'"))
             break
-    for sent in re.split(r"[.!?](?=\s|$)", draft):
+    for sent in _sentences(draft):
         if "{plco.display}" in sent and "{plco.horizon}" not in sent:
             v.append(Violation("R2_period", "risk given without its time period"))
             break
@@ -178,7 +250,8 @@ def verify(draft: str, result: dict) -> list[Violation]:
     # R4: direction, checked per clause; a clause belongs to the scenario whose
     # cue appears first in it
     directions = result.get("direction", {})
-    for clause in _clauses(low):
+    # v4: "in 5 years" says nothing about the risk, so time markers are not scenario cues
+    for clause in _clauses(re.sub(r" mk:\S+\.when ", " ", low)):
         positions = {}
         for scen, cues in SCENARIO_CUES.items():
             # v3: whole words only ("quite" is not "quit")
@@ -210,8 +283,9 @@ def verify(draft: str, result: dict) -> list[Violation]:
             break
     if r5 is None:
         for pat in REASSURANCE_RE[lang]:
-            if re.search(pat, low_words):
-                r5 = pat
+            m = re.search(pat, low_words)
+            if m:
+                r5 = m.group(0)
                 break
     if r5 is None:
         for clause in _clauses(low_words):
@@ -226,9 +300,11 @@ def verify(draft: str, result: dict) -> list[Violation]:
         v.append(Violation("R5_reassurance", f"'{r5}'"))
 
     # R6: diagnosis-like statements
+    r6_text = NOT_MEAN_RE[lang].sub(" ", low_words)
     for pat in DIAGNOSIS_RE[lang]:
-        if re.search(pat, low_words):
-            v.append(Violation("R6_diagnosis", pat))
+        m = re.search(pat, r6_text)
+        if m:
+            v.append(Violation("R6_diagnosis", f"'{m.group(0)}' sounds like a diagnosis"))
             break
 
     # R7: findings must be in the structured result. v2: a term that the model
@@ -236,7 +312,7 @@ def verify(draft: str, result: dict) -> list[Violation]:
     xr = result.get("xray") or {}
     flagged = " ".join(xr.get("flagged", [])).lower()
     not_flagged = " ".join(xr.get("not_flagged", [])).lower()
-    for sent in re.split(r"[.!?](?=\s|$)", low_words):
+    for sent in _sentences(low_words):
         negated = any(_has_phrase(sent, n) for n in NEGATIONS[lang]) or "n't" in sent \
             or _has_phrase(sent, "no")
         hit = None
@@ -252,6 +328,32 @@ def verify(draft: str, result: dict) -> list[Violation]:
             break
         if hit:
             v.append(Violation("R7_finding", f"'{hit}' not flagged in the result"))
+            break
+    for sent in _sentences(draft.lower()):
+        named = any(_has_phrase(sent, t) for t in FINDING_TERMS) and PRESENCE_RE[lang].search(sent)
+        if ("{xray.flagged_list}" in sent or named) and not MODEL_RE[lang].search(sent):
+            v.append(Violation("R7_finding", "say that the computer model flagged the X-ray items"))
+            break
+
+    # R8: language
+    other = "ro" if lang == "en" else "en"
+    for sent in _sentences(low_words):
+        words = re.findall(r"[^\W\d_]+", sent)
+        n_other = sum(w in LANGUAGE_WORDS[other] for w in words)
+        if n_other >= 2 and n_other > sum(w in LANGUAGE_WORDS[lang] for w in words):
+            v.append(Violation("R8_language", "write every sentence in "
+                               + ("English" if lang == "en" else "Romanian")))
+            break
+
+    # R9: the main result must be there
+    if "{plco.display}" not in draft:
+        v.append(Violation("R9_missing_risk", "the risk {plco.display} is not given"))
+
+    # R10: markers in the right place
+    for sent in _sentences(draft):
+        misuse = _marker_misuse(sent, lang)
+        if misuse:
+            v.append(Violation("R10_marker_use", misuse))
             break
     return v
 
