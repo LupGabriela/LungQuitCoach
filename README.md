@@ -23,7 +23,7 @@ fictional cases and public, de-identified images.
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
-python -m pytest                                         # 105 tests
+python -m pytest                                         # 123 tests
 uvicorn app.main:app --reload                            # API docs: http://localhost:8000/docs
                                                          # 3D viewer: http://localhost:8000/viewer/
 ```
@@ -41,8 +41,8 @@ Optional local LLM: install Ollama, run `ollama pull qwen3:4b-instruct`, then st
 ## Experiments (case study)
 
 ```bash
-python -m experiments.e1_verifier --n 100 --seed 2026 --tag run5_v4   # verifier vs baseline
-python -m experiments.happy_flow                           # one case with real local LLMs (Ollama)
+python -m experiments.e1_verifier --n 100 --seed 2026 --tag run6_v5   # verifier vs baseline
+python -m experiments.happy_flow --cases 10                # real local LLMs (Ollama), 25-45 minutes
 python -m experiments.e4_xray_robustness IMG1.png IMG2.png # score change under 18 degradations
 python -m experiments.e5_timing --n 100                    # run time + template readability
 ```
@@ -52,7 +52,9 @@ verifier v1, runs 2–3 v2 / v2.1, run 4a v2.1 on the new unseen sets (test_c, c
 run 4b verifier v3 (see the git log for what changed and why). Verifier v4 was written after the first
 run with real LLMs (`happy_flow_2026-12-15_142642.json`, kept as the "before" run): v3 accepted three
 unusable texts. Run 5 repeats E1 with v4; its scores are the same as run 4b, because the planted E1
-errors do not contain the mistakes the real models made.
+errors do not contain the mistakes the real models made. Verifier v5 and a prompt without a full
+example text came after the second run (`happy_flow_2026-12-15_144757.json`), where the drafts were
+77-100% copies of the example. Run 6 repeats E1 with v5; its scores did not change.
 
 The two X-ray images used in E4 are NIH ChestX-ray14 images shipped in the TorchXRayVision
 repository's `tests/` folder (`00000001_000.png`, `00027426_000.png`). Copy them into

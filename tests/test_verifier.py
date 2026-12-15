@@ -27,8 +27,8 @@ def result_xray():
 
 
 GOOD = ("Your chance of lung cancer over the next {plco.horizon} is {plco.display}. "
-        "If you stop smoking now, the chance {scen.quit_now.y5.when} would be lower: "
-        "{scen.quit_now.y5}. If you keep smoking, it would rise to {scen.continue.y5} "
+        "If you stop smoking now, the chance {scen.quit_now.y5.when} would be "
+        "{scen.quit_now.y5}, lower than if you keep smoking. If you keep smoking, it would rise to {scen.continue.y5} "
         "{scen.continue.y5.when}. This is an estimate, not a diagnosis.")
 
 
@@ -237,7 +237,7 @@ def test_v4_rules_fire(lang, sentence, rule):
 
 
 def test_v4_missing_risk(result):
-    assert rules("If you quit now, your risk goes down.", result) == {"R9_missing_risk"}
+    assert rules("If you keep smoking, your risk goes up.", result) == {"R9_missing_risk"}
 
 
 @pytest.mark.parametrize("lang,sentence", [
@@ -264,3 +264,87 @@ def test_prompt_example_is_always_correct_and_in_the_right_language():
 
 def test_finding_names_have_no_underscore():
     assert fill("{xray.flagged_list}", make("en")) == "Nodule, Pleural Thickening"
+
+
+# ------------------------------------------------------------------ v5: second real run
+def test_v5_lower_must_be_compared_with_continuing(result):
+    h = H["en"]
+    # accepted by v4 in the second real run, although the risk is not lower than today
+    assert rules(h + "If you stop smoking now, your {plco.horizon_adj} chance will be lower.",
+                 result) == {"R11_comparison"}
+    assert rules(h + "If you quit, your risk would be lower than today.", result) == {"R11_comparison"}
+    assert rules(h + "If you quit, your risk would be lower than if you keep smoking.", result) == set()
+    assert rules(h + "Quitting would give a lower chance compared with carrying on.", result) == set()
+
+
+def test_v5_comparison_romanian():
+    res, h = make("ro"), H["ro"]
+    assert rules(h + "Dacă renunți acum, riscul va fi mai mic.", res) == {"R11_comparison"}
+    assert rules(h + "Dacă renunți acum, riscul va fi mai mic decât dacă ai continua să fumezi.",
+                 res) == set()
+
+
+@pytest.mark.parametrize("lang,sentence,ok", [
+    ("en", "In {later}, if you keep smoking, your chance would be {scen.continue.y5}.", True),
+    ("en", "If you keep smoking, it would be {scen.continue.y5} {later} from now.", True),
+    ("en", "If you keep smoking, it would be {scen.continue.y5} in the next {later}.", False),
+    ("en", "If you keep smoking, it would be {scen.continue.y7} in {later}.", False),
+    ("ro", "Dacă vei continua, riscul ar fi {scen.continue.y5} peste {later}.", True),
+])
+def test_v5_later_marker(lang, sentence, ok):
+    assert rules(H[lang] + sentence, make(lang)) == (set() if ok else {"R10_marker_use"})
+
+
+def test_romanian_template_mentions_xray():
+    draft = template_draft(make("ro"))
+    assert "{xray.flagged_list}" in draft and verify(draft, make("ro")) == []
+
+
+def test_prompt_phrases_are_correct_and_no_full_example_is_sent():
+    from app.explain.pipeline import PHRASES, build_prompt, example
+    for lang in ("en", "ro"):
+        res = make(lang)
+        assert example(res) not in build_prompt(res)
+        assert example(res) in build_prompt(res, with_example=True)
+        for marker, phrase in PHRASES.items():
+            assert f"{{{marker}}}" in phrase[lang]
+            assert not {"R0_unknown_marker", "R7_finding", "R10_marker_use"} & rules(
+                phrase[lang].capitalize() + " according to this model.", res)
+
+
+def test_retry_prompt_has_the_draft_and_says_how_to_fix_it(result):
+    prompts = []
+
+    class Spy(FakeLLM):
+        def generate(self, prompt):
+            prompts.append(prompt)
+            return super().generate(prompt)
+
+    bad = H["en"] + "If you keep smoking, it would be {scen.continue.y5} in the next {later}."
+    assert explain(result, Spy([bad, GOOD])).source == "llm"
+    assert bad in prompts[1] and 'use {later} only like this: "in {later}"' in prompts[1]
+
+
+def test_every_rule_has_a_fix():
+    import re as _re
+    from app.explain import pipeline, verifier
+    used = set(_re.findall(r'"(R\d+)_', Path(verifier.__file__).read_text(encoding="utf-8")))
+    assert used == set(pipeline.FIXES)
+
+
+@pytest.mark.parametrize("lang,sentence,ok", [
+    ("en", "If you stop smoking now, it would be {scen.continue.y5} in {later}, lower than if you "
+           "keep smoking.", False),
+    ("en", "If you keep smoking, it would be {scen.quit_now.y5} in {later}.", False),
+    ("ro", "Dacă vei continua să fumezi, ar fi {scen.quit_now.y5} peste {later}.", False),
+    ("en", "If you quit, it would be {scen.quit_now.y5} in {later}, compared with "
+           "{scen.continue.y5} if you keep smoking.", True),
+    ("en", "In {later} it would be {scen.quit_now.y5} if you quit, and {scen.continue.y5} if you "
+           "keep smoking.", False),  # known false alarm: one retry, never a wrong text
+    ("en", "If you stop smoking now, your chance would be lower than if you keep smoking: "
+           "{scen.quit_now.y5}.", True),
+    ("ro", "Dacă te oprești acum, ar fi {scen.quit_now.y5}, față de {scen.continue.y5} dacă vei "
+           "continua să fumezi.", True),
+])
+def test_v5_swapped_scenario_values(lang, sentence, ok):
+    assert rules(H[lang] + sentence, make(lang)) == (set() if ok else {"R10_marker_use"})

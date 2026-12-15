@@ -17,6 +17,7 @@ thesis error taxonomy:
   R8 language           sentence not written in the language the person chose
   R9 missing_risk       the main result, {plco.display}, is not in the text
   R10 marker_use        marker in a place where its filled-in text makes no sense
+  R11 comparison        quitting called "lower" without saying: than if you keep smoking
 
 Known limits (reported in the thesis): synonyms that are not in the lists are
 missed; negation is handled by the direction, reassurance and finding rules
@@ -24,14 +25,14 @@ only; meaning errors that use none of the listed words are not caught (for
 example "your risk will return to its current level").
 
 Version history: v1 (E1 run 1), v2 / v2.1 (runs 2-4a), v3 (run 4b),
-v4 (after the first run with real LLMs, 15 Dec 2026): see git log.
+v4 and v5 (after the first and second run with real LLMs, 15 Dec 2026): see git log.
 """
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
 
-from ..result import allowed_markers
+from ..result import LATER_YEAR, allowed_markers
 
 MARKER_RE = re.compile(r"\{([a-z0-9_.]+)\}")
 DIGIT_RE = re.compile(r"\d")
@@ -134,8 +135,16 @@ LANGUAGE_WORDS = {
            "mai", "pe", "la", "cu", "un", "acum"},
 }
 
+# v5, R11: after quitting, the risk is lower than if the person keeps smoking, but often
+# not lower than today, because the person is also older by then
+COMPARED_RE = {
+    "en": re.compile(r"\b(?:than|compared (?:to|with)|instead of|versus)\b.*"
+                     r"(?:\b(?:smok|continu|carry|keep|kept)\w*|\bnot\b|n't\b)"),
+    "ro": re.compile(r"\b(?:decât|față de|comparativ cu|în loc să)\b.*\b(?:fum|continu|nu\b)\w*")}
+
 # v4, R10: what may stand directly before / after each kind of marker. Filled-in
-# texts: value "2.5 in 100", when "in 5 years", horizon "6 years", horizon_adj "6-year".
+# texts: value "2.5 in 100", when "in 5 years", later "5 years", horizon "6 years",
+# horizon_adj "6-year".
 VALUE_BAD_BEFORE = {"en": re.compile(r"\b(?:next|within|after|wait|every|until)\s*$"),
                     "ro": re.compile(r"\b(?:următorii|următoarele|timp de|după|până)\s*$")}
 VALUE_BAD_AFTER = {"en": re.compile(r"^\s*(?:hours?|days?|weeks?|months?|years?)\b"),
@@ -144,6 +153,9 @@ WHEN_BAD_BEFORE = {"en": re.compile(r"\b(?:by|to|for|from|until|in|within|after|
                    "ro": re.compile(r"\b(?:în|peste|până|după|timp de|următorii|decât)\s*$")}
 WHEN_BAD_AFTER = {"en": re.compile(r"^\s*(?:to|years?|or more)\b"),
                   "ro": re.compile(r"^\s*(?:la|ani|sau mai mult)\b")}
+LATER_BEFORE = {"en": re.compile(r"\b(?:in|after|about)\s*$"),
+                "ro": re.compile(r"\b(?:peste|după|în)\s*$")}
+LATER_AFTER = {"en": re.compile(r"^\s*(?:from now|later)\b"), "ro": re.compile(r"^\s*mai târziu\b")}
 HORIZON_BEFORE = {"en": re.compile(r"\b(?:next|coming|following|over|in|within|of|for|the)\s*$"),
                   "ro": re.compile(r"\b(?:următorii|următorilor|în|cei|peste|timp de|de)\s*$")}
 ADJ_AFTER = {"en": re.compile(r"^\s*(?:[\w-]+\s+){0,3}?(?:risk|chance|estimate|probability|likelihood)\b")}
@@ -164,6 +176,39 @@ class Violation:
 
     def __str__(self) -> str:
         return f"{self.rule}: {self.detail}"
+
+
+# v5, R10: words that show which scenario a value belongs to, and words that start a comparison
+VALUE_CUES = {
+    "quit_now": {"en": r"stop(?:ping)? smoking|stop(?:ping)? now|quit(?:ting)?|giv(?:e|ing) up",
+                 "ro": r"renunț\w*|te oprești|te lași|oprirea|oprești"},
+    "continue": {"en": r"keep(?:ing)? smoking|continu(?:e|ing)|carry(?:ing)? on|keep on",
+                 "ro": r"continu\w*|fumezi în continuare|fuma în continuare"},
+    "increase": {"en": r"smok(?:e|ing) more", "ro": r"fumezi mai mult|fuma mai mult"},
+}
+COMPARE_WORDS = {"en": r"than|compared|instead|versus|rather|while|against",
+                 "ro": r"decât|față|comparativ|loc|iar"}
+
+
+def _swapped_scenario(sentence: str, lang: str) -> str | None:
+    """Return a scenario value that is written next to the words of another scenario, for
+    example "if you stop smoking now, it would be {scen.continue.y5}"."""
+    compare = re.compile(rf"\b(?:{COMPARE_WORDS[lang]})\b")
+    cues = sorted((m.start(), scen) for scen, pat in VALUE_CUES.items()
+                  for m in re.finditer(rf"(?<![\w.-])(?:{pat[lang]})(?![\w-])", sentence))
+    # a cue inside a comparison ("lower than if you keep smoking") is not the topic
+    topics = [c for i, c in enumerate(cues)
+              if not compare.search(sentence[cues[i - 1][0] if i else 0:c[0]])]
+    for m in re.finditer(r"\{scen\.(\w+)\.y\d+\}", sentence):
+        before = [c for c in cues if c[0] < m.start()]
+        after = [c for c in cues if c[0] > m.start()]
+        topic = [c for c in topics if c[0] < m.start()]
+        if compare.search(sentence[before[-1][0] if before else 0:m.start()]):
+            topic = []  # "... compared with {value} if you keep smoking"
+        cue = topic[-1] if topic else after[0] if after else None
+        if cue and cue[1] != m.group(1):
+            return f"{m.group(0)} is the value of another choice"
+    return None
 
 
 def _has_phrase(text: str, phrase: str) -> bool:
@@ -193,6 +238,9 @@ def _marker_misuse(sentence: str, lang: str) -> str | None:
         before, after = sentence[:m.start()].lower(), sentence[m.end():].lower()
         if name.endswith(".when"):
             bad = WHEN_BAD_BEFORE[lang].search(before) or WHEN_BAD_AFTER[lang].search(after)
+        elif name == "later":
+            bad = (not (LATER_BEFORE[lang].search(before) or LATER_AFTER[lang].search(after))
+                   or re.search(rf"\{{scen\.\w+\.y(?!{LATER_YEAR}\b)\d+", sentence))
         elif name == "plco.display" or name.startswith("scen."):
             bad = VALUE_BAD_BEFORE[lang].search(before) or VALUE_BAD_AFTER[lang].search(after)
         elif name == "plco.horizon":
@@ -275,6 +323,19 @@ def verify(draft: str, result: dict) -> list[Violation]:
             v.append(Violation("R4_direction", f"'{scen}' described in the wrong direction"))
             break
 
+    # R11: "quitting lowers your risk" must say compared with what
+    if result.get("smoking_status") == "current" and directions.get("quit_now") == "lower":
+        for sent in _sentences(re.sub(r" mk:\S+\.when ", " ", low)):
+            cues = {scen: min(hits) for scen, c in SCENARIO_CUES.items()
+                    if (hits := [m.start() for cue in c[lang] for m in [re.search(
+                        r"(?<![\w-])" + re.escape(cue) + r"(?![\w-])", sent)] if m])}
+            if (cues and min(cues, key=cues.get) == "quit_now"
+                    and any(_has_phrase(sent, w) for w in DOWN_WORDS[lang])
+                    and not any(_has_phrase(sent, n) for n in NEGATIONS[lang])
+                    and not COMPARED_RE[lang].search(sent)):
+                v.append(Violation("R11_comparison", "'lower' without saying lower than what"))
+                break
+
     # R5: false reassurance
     r5 = None
     for ph in REASSURANCE_FIXED[lang]:
@@ -352,6 +413,8 @@ def verify(draft: str, result: dict) -> list[Violation]:
     # R10: markers in the right place
     for sent in _sentences(draft):
         misuse = _marker_misuse(sent, lang)
+        if not misuse and result.get("smoking_status") == "current":
+            misuse = _swapped_scenario(sent.lower(), lang)
         if misuse:
             v.append(Violation("R10_marker_use", misuse))
             break
