@@ -1,0 +1,29 @@
+{
+  "machine": {
+    "python": "3.13.18",
+    "cpu_count": 2,
+    "processor": "x86_64"
+  },
+  "n_cases": 100,
+  "core_pipeline": {
+    "median_ms": 2.956,
+    "p95_ms": 5.809,
+    "n": 100
+  },
+  "api_round_trip": {
+    "median_ms": 4.404,
+    "p95_ms": 5.851,
+    "n": 100
+  },
+  "peak_python_memory_mb": 55.42,
+  "template_passes_verifier": "100/100",
+  "template_readability_en": {
+    "flesch_kincaid_grade_median": 3.9,
+    "flesch_kincaid_grade_range": [
+      3.8,
+      4.8
+    ],
+    "flesch_reading_ease_median": 82.5,
+    "words_median": 69
+  }
+}

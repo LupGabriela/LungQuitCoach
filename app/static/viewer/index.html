@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D lung illustration - Lung Health &amp; Quit Coach (research prototype)</title>
+<style>
+  :root { --bg:#f6f4f1; --ink:#1f2328; --muted:#5b6370; --line:#d9d4cc; --accent:#2f6f8f; --warn:#8a2c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:14px 20px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; }
+  header .tag { color:var(--warn); font-weight:600; font-size:13px; letter-spacing:.02em; }
+  main { display:grid; grid-template-columns: 320px 1fr; min-height: calc(100vh - 54px); }
+  aside { padding:16px 18px; border-right:1px solid var(--line); overflow:auto; }
+  aside h2 { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:18px 0 8px; }
+  label { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:6px 0; font-size:14px; }
+  input[type=number], select { width:110px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:#fff; font:inherit; }
+  button { font:inherit; padding:7px 12px; border-radius:7px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button[aria-pressed=true] { background:#e7f0f4; border-color:var(--accent); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
+  .stage { position:relative; display:flex; flex-direction:column; }
+  #numbers { padding:10px 18px; border-bottom:1px solid var(--line); background:#fff; display:flex; gap:22px; flex-wrap:wrap; min-height:52px; align-items:center; }
+  #numbers .n { font-size:14px; }
+  #numbers .n b { font-size:17px; }
+  #canvasWrap { position:relative; flex:1; min-height:420px; }
+  #canvasWrap canvas { display:block; width:100%; height:100%; }
+  #wm { position:absolute; top:12px; left:50%; transform:translateX(-50%); color:var(--warn); background:rgba(255,255,255,.85);
+        padding:4px 10px; border-radius:6px; font-weight:700; letter-spacing:.04em; pointer-events:none; font-size:14px; }
+  #labels { position:absolute; bottom:12px; left:0; right:0; display:flex; justify-content:space-around; pointer-events:none; }
+  #labels div { background:rgba(255,255,255,.85); padding:4px 8px; border-radius:6px; font-size:13px; text-align:center; max-width:30%; }
+  #controls { padding:10px 18px; border-top:1px solid var(--line); background:#fff; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  #year { width:260px; }
+  #legend { padding:10px 18px 16px; color:var(--muted); font-size:13px; }
+  .err { color:var(--warn); font-size:13px; }
+  small { color:var(--muted); }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } aside { border-right:none; border-bottom:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lung Health &amp; Quit Coach: 3D lung illustration</h1>
+  <span class="tag">Research prototype. Not a medical device. Fictional cases only.</span>
+</header>
+<main>
+  <aside>
+    <form id="form">
+      <h2>Smoking history</h2>
+      <label>Age <input type="number" name="age" value="58" min="18" max="100" step="1"></label>
+      <label>Status
+        <select name="smoking_status"><option value="current">current smoker</option><option value="former">former smoker</option></select></label>
+      <label>Cigarettes per day <input type="number" name="cigs_per_day" value="20" min="1" max="100" step="1"></label>
+      <label>Years smoked <input type="number" name="smoking_years" value="35" min="0" max="90" step="1"></label>
+      <label>Years since quitting <input type="number" name="quit_years" value="0" min="0" max="90" step="1"></label>
+      <label>COPD diagnosed <input type="checkbox" name="copd"></label>
+      <h2>Risk-model inputs</h2>
+      <label>Education (1-6) <input type="number" name="education" value="4" min="1" max="6" step="1"></label>
+      <label>BMI <input type="number" name="bmi" value="27" min="11" max="79" step="0.1"></label>
+      <h2>Lung-function test (optional)</h2>
+      <label>FEV1/FVC (post-BD) <input type="number" name="fev1_fvc" placeholder="e.g. 0.65" min="0.21" max="0.99" step="0.01"></label>
+      <label>FEV1 % predicted <input type="number" name="fev1_pct_predicted" placeholder="e.g. 70" min="6" max="159" step="1"></label>
+      <label>Language <select name="language"><option value="en">English</option><option value="ro">Română</option></select></label>
+      <div class="row"><button class="primary" type="submit">Show</button></div>
+      <div id="formErr" class="err" role="alert"></div>
+    </form>
+    <h2>View</h2>
+    <div class="row" id="scenarioBtns"></div>
+    <div class="row"><button id="compareBtn" aria-pressed="false">Compare all choices</button></div>
+    <h2>Export</h2>
+    <div class="row">
+      <button id="pngBtn">Save image</button>
+      <button id="recBtn">Record slideshow</button>
+    </div>
+    <small>Exports always contain the label "ILLUSTRATION - NOT A PREDICTION".</small>
+  </aside>
+  <section class="stage">
+    <div id="numbers" aria-live="polite"></div>
+    <div id="canvasWrap">
+      <div id="wm">ILLUSTRATION - NOT A PREDICTION</div>
+      <div id="labels"></div>
+    </div>
+    <div id="controls">
+      <label style="margin:0">Years from now <input id="year" type="range" min="0" max="7" step="0.05" value="0"></label>
+      <span id="yearText">0</span>
+      <span id="stageText"></span>
+      <button id="playBtn">Play</button>
+    </div>
+    <div id="legend"></div>
+  </section>
+</main>
+
+<script type="importmap">
+  { "imports": { "three": "./libs/three.module.js", "three/addons/": "./libs/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const ORDER = ['quit_now', 'continue', 'increase'];
+// Colour shift with the stage: a DESIGN CHOICE for the illustration, not a tissue colour.
+const HEALTHY = new THREE.Color(0.93, 0.62, 0.62), SEVERE = new THREE.Color(0.52, 0.44, 0.42);
+
+const wrap = document.getElementById('canvasWrap');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+wrap.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf6f4f1);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 2.2));
+const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(0.6, 1, 1.2); scene.add(key);
+const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 20);
+camera.position.set(0, 0.04, 0.95);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.target.set(0, 0.02, 0);
+
+let template = null;            // loaded glTF scene
+let copies = [];                // [{scenario, root, lungs:[mesh]}]
+let visual = null, risk = null; // API answers
+let current = 'continue', compare = false, year = 0;
+
+function resize() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(wrap);
+
+new GLTFLoader().load('./models/lungs.glb', (gltf) => {
+  template = gltf.scene;
+  layout();
+}, undefined, (e) => showErr('Could not load the 3D model: ' + e.message));
+
+function cloneScene() {
+  const root = template.clone(true);
+  const lungs = [];
+  root.traverse((o) => {
+    if (o.isMesh) {
+      o.material = o.material.clone();
+      if (o.morphTargetDictionary) lungs.push(o);
+    }
+  });
+  return { root, lungs };
+}
+
+function layout() {
+  if (!template || !visual) return;
+  copies.forEach((c) => scene.remove(c.root)); copies = [];
+  const names = compare ? ORDER.filter((n) => visual.scenarios[n]) : [current];
+  const gap = 0.36;
+  names.forEach((n, i) => {
+    const c = cloneScene();
+    c.root.position.x = (i - (names.length - 1) / 2) * gap;
+    scene.add(c.root); copies.push({ scenario: n, ...c });
+  });
+  camera.position.set(0, 0.04, compare ? 1.45 : 0.95);
+  update();
+}
+
+const clamp01 = (x) => Math.min(Math.max(x, 0), 1);
+
+// 'stage' or 'grade' at slider value t, linear between server points pts[i] and pts[i + 1]
+function pointAt(scn, t, field) {
+  const pts = visual.scenarios[scn].points;
+  const i = Math.min(Math.floor(t), pts.length - 2);
+  return pts[i][field] + (pts[i + 1][field] - pts[i][field]) * clamp01(t - i);
+}
+const stageAt = (scn, t) => pointAt(scn, t, 'stage');
+const gradeAt = (scn, t) => pointAt(scn, t, 'grade');
+
+function update() {
+  if (!visual) return;
+  const labels = [];
+  for (const c of copies) {
+    const s = stageAt(c.scenario, year);
+    for (const m of c.lungs) {
+      visual.morph_targets.forEach((name, i) => {
+        const idx = m.morphTargetDictionary[name];
+        if (idx !== undefined) m.morphTargetInfluences[idx] = clamp01(s - i);
+      });
+      m.material.color.copy(HEALTHY).lerp(SEVERE, s / visual.max_stage);
+    }
+    labels.push(`<div><b>${visual.scenarios[c.scenario].label}</b><br>${gradeName(gradeAt(c.scenario, year))}</div>`);
+  }
+  document.getElementById('labels').innerHTML = compare ? labels.join('') : '';
+  document.getElementById('yearText').textContent = year.toFixed(1).replace('.0', '');
+  const g = gradeAt(current, year);
+  document.getElementById('stageText').textContent = compare ? '' :
+    `${visual.scenarios[current].label}: ${gradeName(g)} (` +
+    (visual.language === 'ro' ? 'grad Fleischner' : 'Fleischner grade') + ` ${g.toFixed(1)} / 5)`;
+  showNumbers();
+}
+
+// plain-language name of the Fleischner grade (names come from the server)
+function gradeName(g) {
+  return visual.grade_names[Math.min(Math.floor(g + 1e-9), visual.grade_names.length - 1)];
+}
+
+// "The numbers come first": show the risk model's numbers above the picture.
+function showNumbers() {
+  const el = document.getElementById('numbers');
+  if (!risk) { el.innerHTML = ''; return; }
+  const y = Math.round(year);
+  const parts = [`<span class="n">6-year lung cancer risk today (PLCOm2012): <b>${risk.plco.display}</b></span>`];
+  const keyY = 'y' + y;
+  for (const n of (compare ? ORDER : [current])) {
+    const sc = risk.scenarios[n];
+    if (sc && sc[keyY]) parts.push(`<span class="n">${sc.label}, assessed in ${y} years: <b>${sc[keyY].display}</b></span>`);
+  }
+  if (parts.length === 1) parts.push('<small>Scenario risk numbers exist for years 3, 5 and 7.</small>');
+  el.innerHTML = parts.join('');
+}
+
+function scenarioButtons() {
+  const box = document.getElementById('scenarioBtns'); box.innerHTML = '';
+  for (const n of ORDER) {
+    if (!visual.scenarios[n]) continue;
+    const b = document.createElement('button');
+    b.textContent = visual.scenarios[n].label; b.setAttribute('aria-pressed', String(n === current && !compare));
+    b.onclick = () => { current = n; compare = false; document.getElementById('compareBtn').setAttribute('aria-pressed', 'false'); scenarioButtons(); layout(); };
+    box.appendChild(b);
+  }
+}
+
+function showErr(msg) { document.getElementById('formErr').textContent = msg; }
+
+function readForm() {
+  const f = new FormData(document.getElementById('form'));
+  const q = { race: 'white', language: f.get('language'), smoking_status: f.get('smoking_status'),
+    age: +f.get('age'), cigs_per_day: +f.get('cigs_per_day'), smoking_years: +f.get('smoking_years'),
+    quit_years: f.get('smoking_status') === 'current' ? 0 : +f.get('quit_years'),
+    copd: f.get('copd') === 'on', education: +f.get('education'), bmi: +f.get('bmi') };
+  if (f.get('fev1_fvc') && f.get('fev1_pct_predicted'))
+    q.spirometry = { fev1_fvc: +f.get('fev1_fvc'), fev1_pct_predicted: +f.get('fev1_pct_predicted') };
+  return q;
+}
+
+async function post(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.detail ? JSON.stringify(d.detail) : r.statusText); }
+  return r.json();
+}
+
+async function load() {
+  showErr('');
+  const q = readForm();
+  try {
+    [visual, risk] = await Promise.all([post('/visual', q), post('/risk', q)]);
+  } catch (e) { showErr('Input not accepted: ' + e.message); return; }
+  if (!visual.scenarios[current]) current = 'continue' in visual.scenarios ? 'continue' : Object.keys(visual.scenarios)[0];
+  document.getElementById('wm').textContent = visual.watermark;
+  document.getElementById('legend').textContent = visual.legend +
+    (visual.language === 'ro' ? ` Punct de pornire: ${visual.start_basis_text}.` : ` Starting point: ${visual.start_basis_text}.`);
+  scenarioButtons(); layout();
+}
+document.getElementById('form').addEventListener('submit', (e) => { e.preventDefault(); load(); });
+
+document.getElementById('compareBtn').onclick = (e) => {
+  compare = !compare; e.target.setAttribute('aria-pressed', String(compare)); scenarioButtons(); layout();
+};
+const slider = document.getElementById('year');
+slider.oninput = () => { year = +slider.value; update(); };
+
+// ---- slideshow: years 0 -> 7 over 8 seconds ----
+let playing = false, t0 = 0;
+function play(onDone) {
+  playing = true; t0 = performance.now();
+  const step = (now) => {
+    if (!playing) return;
+    year = Math.min(7, (now - t0) / 1000 * (7 / 8)); slider.value = year; update();
+    if (year < 7) requestAnimationFrame(step); else { playing = false; onDone && onDone(); }
+  };
+  requestAnimationFrame(step);
+}
+document.getElementById('playBtn').onclick = () => { if (visual) play(); };
+
+// ---- export canvas: WebGL picture + burned-in label + caption (for PNG and video) ----
+const out = document.createElement('canvas');
+function composite() {
+  const src = renderer.domElement;
+  out.width = src.width; out.height = src.height + 70;
+  const g = out.getContext('2d');
+  g.fillStyle = '#f6f4f1'; g.fillRect(0, 0, out.width, out.height);
+  g.drawImage(src, 0, 0);
+  const fs = Math.max(16, Math.round(out.width / 45));
+  g.font = `700 ${fs}px system-ui, sans-serif`; g.fillStyle = '#8a2c1c'; g.textAlign = 'center';
+  g.fillText(visual ? visual.watermark : 'ILLUSTRATION - NOT A PREDICTION', out.width / 2, fs + 10);
+  g.font = `${Math.round(fs * 0.75)}px system-ui, sans-serif`; g.fillStyle = '#1f2328';
+  const cap = compare ? `All choices, ${year.toFixed(1)} years from now` :
+    `${visual.scenarios[current].label}, ${year.toFixed(1)} years from now: ${gradeName(gradeAt(current, year))}`;
+  g.fillText(cap, out.width / 2, src.height + 28);
+  g.fillStyle = '#5b6370';
+  g.fillText('Artistic illustration, not a picture of your own lungs. Research prototype.', out.width / 2, src.height + 56);
+}
+document.getElementById('pngBtn').onclick = () => {
+  if (!visual) return; composite();
+  const a = document.createElement('a'); a.download = `lung-illustration-${compare ? 'compare' : current}-y${year.toFixed(1)}.png`;
+  a.href = out.toDataURL('image/png'); a.click();
+};
+let recording = false;
+document.getElementById('recBtn').onclick = () => {
+  if (!visual || recording || !window.MediaRecorder) return;
+  composite();
+  const stream = out.captureStream(30);
+  const rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm' });
+  const chunks = []; rec.ondataavailable = (e) => chunks.push(e.data);
+  rec.onstop = () => {
+    recording = false;
+    const a = document.createElement('a'); a.download = `lung-illustration-${compare ? 'compare' : current}.webm`;
+    a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' })); a.click();
+  };
+  recording = true; rec.start(); year = 0;
+  play(() => setTimeout(() => rec.stop(), 600));
+};
+
+renderer.setAnimationLoop(() => {
+  controls.update(); renderer.render(scene, camera);
+  if (recording) composite();
+});
+// used by tools/lung3d/export_frames.py to export figures
+window.__viewer = {
+  get visual() { return visual; },
+  setYear: (y) => { year = y; slider.value = y; update(); },
+  setScenario: (n, cmp = false) => { current = n; compare = cmp; scenarioButtons(); layout(); },
+  snapshot: () => { renderer.render(scene, camera); composite(); return out.toDataURL('image/png'); },
+  ready: () => Boolean(template && visual),
+};
+load();
+</script>
+</body>
+</html>
