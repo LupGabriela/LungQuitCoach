@@ -22,6 +22,9 @@ def template_draft(result: dict) -> str:
         if "continue" in sc and "y5" in sc["continue"] and result.get("smoking_status") == "current":
             parts.append("Dacă continui, același risc {plco.horizon_adj}, calculat "
                          "{scen.continue.y5.when}, ar fi {scen.continue.y5}.")
+        if result["xray"].get("provided") and result["xray"].get("flagged"):
+            parts.append("Modelul de calculator a semnalat pe radiografie: {xray.flagged_list}. "
+                         "Un medic trebuie să se uite la imagine.")
         parts.append("Acestea sunt estimări ale unui model, nu un diagnostic.")
         return " ".join(parts)
     parts = ["Your estimated chance of lung cancer over the next {plco.horizon} is {plco.display}."]

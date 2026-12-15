@@ -7,6 +7,7 @@ from .risk.scenarios import YEARS, run_scenarios
 from .schemas import Questionnaire, XrayInfo
 
 SCHEMA_VERSION = "1.0"
+LATER_YEAR = 5  # the explanation texts use the scenario values of this year
 
 
 def to_plco_inputs(q: Questionnaire) -> PlcoInputs:
@@ -85,6 +86,9 @@ def allowed_markers(result: dict) -> dict[str, str]:
                 yr = key[1:]
                 m[f"scen.{name}.{key}.when"] = (f"in {yr} years" if result["language"] == "en"
                                                  else f"peste {yr} ani")
+    if any(f"y{LATER_YEAR}" in block for block in result["scenarios"].values()):
+        # without "in" / "peste", because LLMs always write that word themselves
+        m["later"] = f"{LATER_YEAR} years" if result["language"] == "en" else f"{LATER_YEAR} ani"
     xr = result["xray"]
     if xr["provided"] and xr["flagged"]:
         m["xray.flagged_list"] = ", ".join(xr["flagged"]).replace("_", " ")
