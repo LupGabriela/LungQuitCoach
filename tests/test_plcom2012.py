@@ -39,7 +39,9 @@ def test_current_smoker_higher_than_former_same_history():
     assert risk_6y(cur) > risk_6y(former)
 
 
-@pytest.mark.parametrize("kw", [dict(cigs_per_day=0), dict(education=7), dict(race="martian"),
+@pytest.mark.parametrize("kw", [dict(cigs_per_day=0), dict(cigs_per_day=0.02),
+                                dict(cigs_per_day=float("nan")), dict(bmi=float("nan")),
+                                dict(education=7), dict(race="martian"),
                                 dict(age=-1), dict(current_smoker=True, quit_years=3)])
 def test_invalid_inputs_rejected(kw):
     with pytest.raises(ValueError):
@@ -51,3 +53,11 @@ def test_age_range_and_display():
     assert not in_validated_age_range(54) and not in_validated_age_range(75)
     assert as_in_100(0.01750922) == "1.8 in 100"
     assert as_in_100(0.01750922, "ro") == "1,8 din 100"
+
+
+def test_no_overflow_at_extreme_inputs():
+    # extremes of the allowed input ranges give a valid probability, never an OverflowError
+    low = risk_6y(base(age=18, smoking_years=1, quit_years=17, cigs_per_day=1, bmi=79))
+    high = risk_6y(base(age=100, cigs_per_day=100, smoking_years=90, quit_years=0,
+                        current_smoker=True, copd=True))
+    assert 0.0 < low < 1e-3 and 0.0 < high < 1.0

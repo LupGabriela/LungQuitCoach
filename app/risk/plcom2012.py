@@ -37,6 +37,7 @@ RACE_TERMS = {
 }
 
 VALIDATED_AGE_RANGE = (55, 74)
+MIN_CIGS_PER_DAY = 1.0
 HORIZON_YEARS = 6
 
 
@@ -59,12 +60,14 @@ class PlcoInputs:
             raise ValueError(f"unknown race category: {self.race}")
         if not 1 <= self.education <= 6:
             raise ValueError("education must be an integer level from 1 to 6")
-        if self.cigs_per_day <= 0:
-            raise ValueError("PLCOm2012 applies to ever-smokers only (cigs_per_day > 0)")
-        for name in ("age", "bmi", "smoking_years", "quit_years"):
-            if getattr(self, name) < 0:
+        # Below 1 a day the intensity term 1 / (cpd / 10) explodes and the risk is meaningless.
+        # The "not >=" form also rejects NaN.
+        if not self.cigs_per_day >= MIN_CIGS_PER_DAY:
+            raise ValueError("PLCOm2012 applies to ever-smokers only (cigs_per_day >= 1)")
+        for name in ("age", "smoking_years", "quit_years"):
+            if not getattr(self, name) >= 0:
                 raise ValueError(f"{name} must not be negative")
-        if self.bmi <= 0:
+        if not self.bmi > 0:
             raise ValueError("bmi must be positive")
         if self.current_smoker and self.quit_years != 0:
             raise ValueError("current smokers must have quit_years = 0")
@@ -94,7 +97,11 @@ def logit(x: PlcoInputs) -> float:
 def risk_6y(x: PlcoInputs) -> float:
     """6-year probability of a lung cancer diagnosis: exp(l) / (1 + exp(l))."""
     lp = logit(x)
-    return 1.0 / (1.0 + math.exp(-lp))
+    # numerically stable: exp() never gets a large positive argument
+    if lp >= 0:
+        return 1.0 / (1.0 + math.exp(-lp))
+    e = math.exp(lp)
+    return e / (1.0 + e)
 
 
 def in_validated_age_range(age: float) -> bool:

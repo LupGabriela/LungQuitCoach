@@ -8,6 +8,10 @@ _DIR_EN = {"lower": "lower than if you keep smoking", "higher": "higher than if 
 _DIR_RO = {"lower": "mai mic decât dacă ai continua", "higher": "mai mare decât dacă ai continua",
            "similar": "cam la fel ca dacă ai continua"}
 
+# X-ray with only unnamed or uncertain items (app/imaging/xray.py, schemas.NOT_NAMED)
+CHECK_EN = "The computer model marked the X-ray image for a doctor to look at."
+CHECK_RO = "Modelul de calculator a marcat radiografia pentru a fi văzută de un medic."
+
 
 def template_draft(result: dict) -> str:
     lang = result.get("language", "en")
@@ -25,6 +29,8 @@ def template_draft(result: dict) -> str:
         if result["xray"].get("provided") and result["xray"].get("flagged"):
             parts.append("Modelul de calculator a semnalat pe radiografie: {xray.flagged_list}. "
                          "Un medic trebuie să se uite la imagine.")
+        elif result["xray"].get("provided") and result["xray"].get("doctor_check"):
+            parts.append(CHECK_RO)
         parts.append("Acestea sunt estimări ale unui model, nu un diagnostic.")
         return " ".join(parts)
     parts = ["Your estimated chance of lung cancer over the next {plco.horizon} is {plco.display}."]
@@ -42,5 +48,7 @@ def template_draft(result: dict) -> str:
     if result["xray"].get("provided") and result["xray"].get("flagged"):
         parts.append("The computer model flagged these items on the X-ray: {xray.flagged_list}. "
                      "A doctor should look at the image.")
+    elif result["xray"].get("provided") and result["xray"].get("doctor_check"):
+        parts.append(CHECK_EN)
     parts.append("These are estimates from a model, not a diagnosis.")
     return " ".join(parts)

@@ -75,6 +75,7 @@
     <small>Exports always contain the label "ILLUSTRATION - NOT A PREDICTION".</small>
   </aside>
   <section class="stage">
+    <div id="rangeWarn" class="err" role="alert" style="padding:0 18px"></div>
     <div id="numbers" aria-live="polite"></div>
     <div id="canvasWrap">
       <div id="wm">ILLUSTRATION - NOT A PREDICTION</div>
@@ -87,6 +88,8 @@
       <button id="playBtn">Play</button>
     </div>
     <div id="legend"></div>
+    <div id="notes" style="padding:0 18px 8px;font-size:13px"></div>
+    <div id="quitHelp" style="padding:0 18px 16px;font-size:14px;font-weight:600"></div>
   </section>
 </main>
 
@@ -98,7 +101,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const ORDER = ['quit_now', 'continue', 'increase'];
+const ORDER = ['quit_now', 'continue'];
 // Colour shift with the stage: a DESIGN CHOICE for the illustration, not a tissue colour.
 const HEALTHY = new THREE.Color(0.93, 0.62, 0.62), SEVERE = new THREE.Color(0.52, 0.44, 0.42);
 
@@ -252,6 +255,9 @@ async function load() {
   document.getElementById('wm').textContent = visual.watermark;
   document.getElementById('legend').textContent = visual.legend +
     (visual.language === 'ro' ? ` Punct de pornire: ${visual.start_basis_text}.` : ` Starting point: ${visual.start_basis_text}.`);
+  document.getElementById('rangeWarn').textContent = visual.range_warning || '';
+  document.getElementById('notes').textContent = visual.notes;
+  document.getElementById('quitHelp').textContent = visual.quit_help;
   scenarioButtons(); layout();
 }
 document.getElementById('form').addEventListener('submit', (e) => { e.preventDefault(); load(); });

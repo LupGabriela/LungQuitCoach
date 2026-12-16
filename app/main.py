@@ -6,8 +6,9 @@ import os
 import time
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import RedirectResponse
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from .explain.llm_client import DEFAULT_MODEL, OllamaLLM
@@ -17,10 +18,23 @@ from .result import build_result
 from .schemas import ExplainRequest, Questionnaire, XrayInfo
 from .visual.lung_stage import build_visual
 
+# /xray limits (design choices): a 16-bit 3000x3000 PNG is about 18 MB. Behind a reverse proxy,
+# also limit the request body there, because the upload is stored before this code runs.
+MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+MAX_PIXELS = 50_000_000
+
 AI_NOTICE = ("This explanation was written by an AI system from your numbers and checked "
              "automatically. It is not a diagnosis.")
 
 app = FastAPI(title="Lung Health & Quit Coach (research prototype)", version="0.2.0")
+
+
+@app.exception_handler(RequestValidationError)
+def _validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
+    # FastAPI's default reply echoes the input back, which fails for NaN and repeats
+    # personal data; send only where and why the input was rejected
+    errors = [{"loc": e.get("loc"), "msg": e.get("msg")} for e in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": errors})
 
 VIEWER_DIR = Path(__file__).parent / "static" / "viewer"
 # 3D lung illustration viewer (plain HTML + three.js, served from the same origin)
@@ -80,12 +94,20 @@ def xray_endpoint(file: UploadFile = File(...)) -> dict:
         raise HTTPException(status_code=503, detail="TorchXRayVision is not installed")
     from PIL import Image
     import numpy as np
-    data = file.file.read()
+    data = file.file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="image larger than 25 MB")
     try:
-        img = np.array(Image.open(io.BytesIO(data)).convert("L"))
+        im = Image.open(io.BytesIO(data))  # reads only the header
+        if im.format not in ("PNG", "JPEG"):
+            raise HTTPException(status_code=415, detail="only PNG or JPEG images")
+        if im.width * im.height > MAX_PIXELS:  # decompression bomb guard, before decoding
+            raise HTTPException(status_code=413, detail="image has too many pixels")
+        img = np.array(im.convert("L"))
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(status_code=400, detail="not a readable image") from exc
     sc = xray.scores(img)
-    yes, no = xray.flagged(sc)
-    return {"scores": sc, "xray": XrayInfo(provided=True, flagged=yes, not_flagged=no).model_dump(),
+    return {"scores": sc, "xray": XrayInfo(**xray.for_explanation(sc)).model_dump(),
             "note": "Scores, not probabilities. Not a diagnosis."}

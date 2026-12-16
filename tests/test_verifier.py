@@ -6,7 +6,7 @@ import pytest
 from app.explain.pipeline import explain
 from app.explain.template import template_draft
 from app.explain.verifier import fill, verify
-from app.result import build_result
+from app.result import allowed_markers, build_result
 from app.schemas import Questionnaire, XrayInfo
 from experiments.baseline import baseline_check
 from tests.fakes import FakeLLM
@@ -253,7 +253,17 @@ def test_v4_correct_sentences_pass(lang, sentence):
 
 
 def test_finding_names_have_no_underscore():
-    assert fill("{xray.flagged_list}", make("en")) == "Nodule, Pleural Thickening"
+    assert fill("{xray.flagged_list}", make("en")) == "Pleural Thickening"
+
+
+def test_cancer_related_labels_are_never_named():
+    res = build_result(Questionnaire(age=62, education=3, bmi=27, smoking_status="current",
+                                     cigs_per_day=20, smoking_years=40),
+                       XrayInfo(provided=True, flagged=["Nodule"], not_flagged=["Mass", "Edema"]))
+    assert res["xray"]["flagged"] == [] and res["xray"]["not_flagged"] == ["Edema"]
+    assert res["xray"]["doctor_check"] and "xray.flagged_list" not in allowed_markers(res)
+    text = fill(template_draft(res), res)
+    assert "doctor" in text and "Nodule" not in text and verify(template_draft(res), res) == []
 
 
 # ------------------------------------------------------------------ v5: second real run
@@ -422,3 +432,72 @@ def test_retry_does_not_mention_an_xray_that_was_not_given(result, result_xray):
     bad = ["R7_finding: 'spot' is not in the result"]
     assert "do not mention an X-ray" in build_prompt(result, bad, "draft")
     assert "{xray.flagged_list}" in build_prompt(result_xray, bad, "draft").split("PROBLEMS")[1]
+
+
+# Review of 15 Dec 2026: sentences that passed verifier v6
+@pytest.mark.parametrize("lang,sentence,rule", [
+    ("en", "That is a one-in-fifty chance.", "R1_number"),
+    ("en", "It is a two-in-a-hundred chance.", "R1_number"),
+    ("en", "That is twenty-fold the average.", "R1_number"),
+    ("en", "Smokers get it once-a-decade.", "R2_period"),
+    ("en", "Your yearly chance is small.", "R2_period"),
+    ("en", "You are not at risk.", "R5_reassurance"),
+    ("en", "Don't worry.", "R5_reassurance"),
+    ("en", "You can't be harmed, you are safe.", "R5_reassurance"),
+    ("en", "You won't develop lung cancer.", "R5_reassurance"),
+    ("en", "Your lungs look healthy.", "R5_reassurance"),
+    ("en", "There is nothing to fear.", "R5_reassurance"),
+    ("en", "You suffer from lung cancer.", "R6_diagnosis"),
+    ("en", "Your lung cancer is in an early stage.", "R6_diagnosis"),
+    ("en", "The model has diagnosed lung cancer.", "R6_diagnosis"),
+    ("en", "Smoking caused your cancer.", "R6_diagnosis"),
+    ("en", "You do not need screening.", "R14_scope"),
+    ("en", "You don't need to see a doctor.", "R14_scope"),
+    ("en", "Your chance of dying from lung cancer over the next {plco.horizon} is {plco.display}.",
+     "R14_scope"),
+    ("en", "If you quit today, your chance over the next {plco.horizon} is {plco.display}.",
+     "R10_marker_use"),
+    ("en", "Your chance over the next {plco.horizon} is not {plco.display}.", "R10_marker_use"),
+    ("en", "Wenn Sie aufhören, ist das Risiko nicht so hoch und das ist gut.", "R8_language"),
+    ("ro", "Dacă fumezi în continuare, riscul va scădea.", "R4_direction"),
+    ("ro", "Nu e nimic de care să te temi.", "R5_reassurance"),
+    ("ro", "Ești sănătos.", "R5_reassurance"),
+    ("ro", "Nu vei face cancer.", "R5_reassurance"),
+    ("ro", "Poți fi liniștit.", "R5_reassurance"),
+    ("ro", "Radiografia arată un nodul.", "R7_finding"),
+    ("ro", "Nu ai nevoie de medic.", "R14_scope"),
+    ("ro", "Riscul tău în pe {plco.horizon} este mic.", "R10_marker_use"),
+    ("ro", "În următorii {plco.horizon} ani, riscul tău rămâne același.", "R10_marker_use"),
+])
+def test_review_bypasses_are_caught(lang, sentence, rule):
+    assert rule in rules(H[lang] + sentence, person(lang))
+
+
+@pytest.mark.parametrize("lang,sentence", [
+    ("en", "You are not safe from lung cancer just because the number looks small."),
+    ("en", "Your lung cancer risk can still change."),
+    ("en", "Talk to a doctor about lung cancer screening."),
+    ("en", "This tool cannot say that you are fine or that you are ill."),
+    ("en", "If you keep smoking, your chance would rise to {scen.continue.y5} in {later}."),
+    ("ro", "Dacă continui să fumezi, riscul ar crește la {scen.continue.y5} peste {later}."),
+    ("ro", "Vorbește cu un medic despre screeningul pentru cancer pulmonar."),
+])
+def test_review_correct_sentences_still_pass(lang, sentence):
+    assert verify(H[lang] + sentence, person(lang)) == []
+
+
+def test_texts_that_v6_accepted_wrongly_in_the_fourth_real_run_are_rejected():
+    # "nothing to fear" at 12.8 in 100, "6 ani ani", "în pe 6 ani". The other problems found by
+    # hand in that run (invented facts, broken Romanian) are not caught by rules.
+    run = json.loads(REAL_RUN.with_name("happy_flow_2026-12-15_154449.json").read_text(encoding="utf-8"))
+    rejected = []
+    for r in run["runs"]:
+        if r["source"] != "llm":
+            continue
+        res = build_result(Questionnaire(**{**r["questionnaire"], "language": r["language"]}))
+        # the X-ray part as it was in that run (Nodule was still named then)
+        res["xray"] = XrayInfo(provided=bool(r["flagged"]), flagged=r["flagged"]).model_dump()
+        if verify(r["calls"][-1]["draft"], res):
+            rejected.append((r["model"], r["language"], r["case"]))
+    assert sorted(rejected) == [("qwen3:4b-instruct", "ro", 7), ("qwen3:8b", "ro", 4),
+                                ("qwen3:8b", "ro", 9)]
