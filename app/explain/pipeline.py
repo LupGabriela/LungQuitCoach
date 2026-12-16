@@ -44,6 +44,8 @@ FIXES = {
     "R11": 'write "COMPARE"',
     "R12": "write only the letter, in normal sentences with a capital letter and a full stop",
     "R13": "check in PERSON whether they still smoke",
+    "R14": "do not give advice about doctors or screening, and do not write about dying: "
+           "the number is the chance of getting lung cancer",
 }
 # What the LLM is told about the person, and what each sentence must say. The tasks are in
 # reported speech and in the language of the text, so they cannot simply be copied. (Run 2: a
@@ -77,6 +79,8 @@ TASKS = {
                   "{scen.quit_now.y5} in {later}.",
         "xray": "Tell them that the computer model flagged {xray.flagged_list} on their X-ray, and that "
                 "a doctor should look at the image.",
+        "xray_check": "Tell them that the computer model marked their X-ray for a doctor to look at. "
+                      "Do not name anything on the X-ray.",
         "model": "Explain that these are estimates from a model and not a diagnosis.",
         "end_current": "End with one encouraging sentence about getting help to stop smoking.",
         "end_former": "End with one encouraging sentence about staying smoke-free.",
@@ -93,6 +97,8 @@ TASKS = {
                   "{scen.quit_now.y5} peste {later}.",
         "xray": "Spune-i că modelul de calculator a semnalat pe radiografie {xray.flagged_list} și că un "
                 "medic trebuie să se uite la imagine.",
+        "xray_check": "Spune-i că modelul de calculator a marcat radiografia pentru a fi văzută de un "
+                      "medic. Nu numi nimic de pe radiografie.",
         "model": "Explică-i că acestea sunt estimări ale unui model și nu un diagnostic.",
         "end_current": "Încheie cu o propoziție încurajatoare despre ajutorul pentru renunțarea la fumat.",
         "end_former": "Încheie cu o propoziție încurajatoare despre a rămâne nefumător.",
@@ -119,6 +125,8 @@ def _tasks(result: dict) -> list[str]:
         tasks.append(t["former"])
     if "xray.flagged_list" in allowed_markers(result):
         tasks.append(t["xray"])
+    elif result["xray"]["provided"] and result["xray"]["doctor_check"]:
+        tasks.append(t["xray_check"])
     return tasks + [t["model"], t["end_" + result["smoking_status"]]]
 
 
@@ -131,7 +139,8 @@ def _fix(violation: str, result: dict) -> str:
         if rule == "R10" and f"{{{marker}}}" in violation:
             fix = f'use {{{marker}}} only like this: "{phrase[lang]}"'
     if rule == "R7" and "xray.flagged_list" not in allowed_markers(result):
-        fix = "there are no X-ray items, so do not mention an X-ray"
+        fix = ("do not name anything on the X-ray; only say that a doctor should look at it"
+               if result["xray"]["doctor_check"] else "there are no X-ray items, so do not mention an X-ray")
     return f"- {violation.partition(': ')[2]}. Fix: {fix}."
 
 

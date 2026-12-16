@@ -11,7 +11,10 @@ will look. The patient's X-ray and risk number are not used here.
 * Pace: 26 % of smokers rose one grade in 5 years (Oh 2022), read as a cohort average
   of 0.26 grades / 5 years. Split 2:1 continue:quit (FEV1 decline 62 vs 31 mL/year,
   Lung Health Study, Scanlon et al. 2000), with 49 % current smokers in COPDGene.
-* The grade never goes down: lost lung tissue does not come back (Fletcher & Peto, BMJ 1977).
+* The grade never goes down (design choice; Fletcher & Peto, BMJ 1977, show that lost lung
+  FUNCTION is not regained after quitting).
+* No "increase" picture: no source gives a faster CT pace for smoking more, and a picture
+  identical to "continue" would read as "smoking more makes no difference".
 * Viewer: stage = grade * 3/5 drives the three morph targets. The morph shapes are
   still artistic; only their amount follows the grade.
 """
@@ -47,7 +50,6 @@ FORMER_SMOKER_RATE = COHORT_GRADE_GAIN_5Y / (CURRENT_SMOKER_SHARE * SMOKING_RATE
                                              + (1 - CURRENT_SMOKER_SHARE)) / 5.0
 GRADE_RATE = {                 # grades per year
     "continue": SMOKING_RATE_FACTOR * FORMER_SMOKER_RATE,
-    "increase": SMOKING_RATE_FACTOR * FORMER_SMOKER_RATE,   # design choice: no source for faster
     "quit_now": FORMER_SMOKER_RATE,
 }
 
@@ -69,11 +71,33 @@ LEGEND = {
            "O ilustrație artistică, nu o imagine a plămânilor tăi."),
 }
 SCENARIO_LABELS = {
-    "en": {"quit_now": "If you stop smoking now", "continue": "If you keep smoking as now",
-           "increase": "If you smoke more (least reliable)"},
-    "ro": {"quit_now": "Dacă renunți acum la fumat", "continue": "Dacă fumezi la fel ca acum",
-           "increase": "Dacă fumezi mai mult (cea mai nesigură variantă)"},
+    "en": {"quit_now": "If you stop smoking now", "continue": "If you keep smoking as now"},
+    "ro": {"quit_now": "Dacă renunți acum la fumat", "continue": "Dacă fumezi la fel ca acum"},
 }
+# Shown next to the picture, so that a small visual difference does not reassure.
+# Cohort figure: Oh et al., Radiology 2022 (26 % of COPDGene participants progressed in 5 years).
+NOTES = {
+    "en": ("Emphysema on CT changes slowly, so the pictures differ only a little. A small "
+           "difference here does not mean that smoking is harmless: the risk numbers above are "
+           "the main result. In a large US study of people who had smoked, about 1 in 4 showed "
+           "more emphysema on CT after 5 years. The picture shows an average pace, not what "
+           "will happen to you."),
+    "ro": ("Emfizemul vizibil pe CT se schimbă încet, așa că imaginile diferă puțin. O diferență "
+           "mică aici nu înseamnă că fumatul nu face rău: cifrele de risc de mai sus sunt "
+           "rezultatul principal. Într-un studiu mare din SUA cu persoane care au fumat, cam 1 din "
+           "4 avea mai mult emfizem pe CT după 5 ani. Imaginea arată un ritm mediu, nu ce ți se "
+           "va întâmpla ție."),
+}
+OUT_OF_RANGE = {
+    "en": ("Your age or smoking history is outside the range of the study behind this picture "
+           "(age 45-80, at least 10 pack-years). For you it is even less certain."),
+    "ro": ("Vârsta sau istoricul tău de fumat sunt în afara grupului din studiul pe care se "
+           "bazează imaginea (45-80 de ani, cel puțin 10 pachete-an). Pentru tine este și mai "
+           "nesigură."),
+}
+# Romanian national quit line, as listed by WHO (docs/source-check/02_similar_apps.md, 3.5)
+QUIT_HELP = {"en": "Help to stop smoking (Romania): free quit line 0800 878 673, stopfumat.eu.",
+             "ro": "Ajutor pentru renunțarea la fumat: linia gratuită 0800 878 673, stopfumat.eu."}
 FORMER_LABEL = {"en": "If you stay smoke-free", "ro": "Dacă rămâi nefumător"}
 BASIS_TEXT = {
     "en": {"questionnaire_low_exposure": "smoking history (under 10 pack-years, below the studied range)",
@@ -167,9 +191,7 @@ def grade_rate(q: Questionnaire, scenario: str) -> float | None:
     """Grades per year, or None if the scenario does not apply."""
     if scenario not in GRADE_RATE:
         raise ValueError(f"unknown scenario: {scenario}")
-    if q.smoking_status == "former":
-        return None if scenario == "increase" else FORMER_SMOKER_RATE
-    return GRADE_RATE[scenario]
+    return FORMER_SMOKER_RATE if q.smoking_status == "former" else GRADE_RATE[scenario]
 
 
 def grade_at(g0: float, t: float, rate: float) -> float:
@@ -235,17 +257,21 @@ def build_visual(q: Questionnaire, years: tuple[int, ...] = YEARS) -> dict:
         "scenarios": scenarios,
         "watermark": WATERMARK[lang],
         "legend": LEGEND[lang],
+        "notes": NOTES[lang],
+        "range_warning": None if within_evidence(q) else OUT_OF_RANGE[lang],
+        "quit_help": QUIT_HELP[lang],
         "sources": [
             "Lynch DA et al. Radiology 2015;277(1):192-205 (Fleischner grades)",
             "El Kaddouri B et al. Radiology 2021;298(2):441-449 (grades by GOLD group)",
             "Oh AS et al. Radiology 2022;304(3):672-679 (5-year grade progression)",
             "Scanlon PD et al. Am J Respir Crit Care Med 2000;161:381-390 (Lung Health Study)",
-            "Fletcher C, Peto R. BMJ 1977;1:1645-1648 (lost function is not regained)",
+            "Fletcher C, Peto R. BMJ 1977;1:1645-1648 (lost lung function is not regained)",
+            "WHO, toll-free quitlines: Romania 0800 878 673",
         ],
         "design_choices": [
             "26 % of smokers gaining a grade in 5 years is read as 0.26 grades per 5 years",
             "continuing smokers progress 2x faster than quitters (from FEV1 decline, not CT)",
-            "same pace for 'increase' as for 'continue' (no source for faster)",
+            "no 'increase' picture (no source for a faster CT pace)",
             "start grade = median of the matching COPDGene group, not a personal estimate",
             "3D morph shapes are still artistic (version 1); only their amount follows the grade",
         ],

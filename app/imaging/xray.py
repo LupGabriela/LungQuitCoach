@@ -11,7 +11,14 @@ import functools
 
 import numpy as np
 
-FLAG_THRESHOLD = 0.5  # design choice for the demo; studied in experiment E4
+from ..schemas import NOT_NAMED
+
+# For the "all" weights the library rescales every output so that the authors' operating
+# threshold sits at 0.5 (op_norm in torchxrayvision/models.py). Still a score, not a probability.
+FLAG_THRESHOLD = 0.5
+# Design choice: scores this close to the threshold are "uncertain" and never named. E4 showed
+# that a small brightness, contrast, JPEG or rotation change moves many scores across 0.5.
+UNCERTAIN_MARGIN = 0.05
 
 
 def available() -> bool:
@@ -53,6 +60,18 @@ def scores(img: np.ndarray) -> dict[str, float]:
 
 
 def flagged(sc: dict[str, float], threshold: float = FLAG_THRESHOLD) -> tuple[list[str], list[str]]:
+    """Plain split at the threshold (used by the experiments)."""
     yes = sorted(k for k, s in sc.items() if s >= threshold)
     no = sorted(k for k, s in sc.items() if s < threshold)
     return yes, no
+
+
+def for_explanation(sc: dict[str, float]) -> dict:
+    """What the explanation may say about the X-ray: only labels clearly above or below the
+    threshold, never the NOT_NAMED ones, and whether a doctor should look at the image."""
+    lo, hi = FLAG_THRESHOLD - UNCERTAIN_MARGIN, FLAG_THRESHOLD + UNCERTAIN_MARGIN
+    named = {k: s for k, s in sc.items() if k not in NOT_NAMED}
+    return {"provided": True,
+            "flagged": sorted(k for k, s in named.items() if s >= hi),
+            "not_flagged": sorted(k for k, s in named.items() if s < lo),
+            "doctor_check": any(s >= lo for s in sc.values())}

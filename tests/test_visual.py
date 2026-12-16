@@ -72,10 +72,10 @@ def test_pace_follows_the_evidence():
     avg = 0.49 * GRADE_RATE["continue"] + 0.51 * GRADE_RATE["quit_now"]
     assert avg * 5 == pytest.approx(0.26)
     assert GRADE_RATE["continue"] == pytest.approx(2 * GRADE_RATE["quit_now"])
-    assert grade_rate(q(), "increase") == grade_rate(q(), "continue")
     former = q(smoking_status="former", quit_years=5)
-    assert grade_rate(former, "increase") is None
     assert grade_rate(former, "continue") == GRADE_RATE["quit_now"]
+    with pytest.raises(ValueError):
+        grade_rate(q(), "increase")  # no evidence for a faster pace, so no picture
 
 
 def test_grade_is_capped_never_negative_and_maps_to_stage():
@@ -108,6 +108,9 @@ def test_points_carry_grade_names_and_evidence_flags():
     assert v["within_evidence_range"] is True and len(v["sources"]) >= 4
     young = build_visual(q(age=30, cigs_per_day=5, smoking_years=5))
     assert young["within_evidence_range"] is False and young["start_group_distribution"] is None
+    assert v["range_warning"] is None and "outside" in young["range_warning"]
+    assert "0800 878 673" in v["quit_help"] and "1 in 4" in v["notes"]
+    assert set(v["scenarios"]) == {"quit_now", "continue"}
 
 
 def test_morph_weights_are_cumulative_increments():

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from .risk.plcom2012 import HORIZON_YEARS, PlcoInputs, as_in_100, in_validated_age_range, risk_6y
 from .risk.scenarios import YEARS, run_scenarios
-from .schemas import Questionnaire, XrayInfo
+from .schemas import NOT_NAMED, Questionnaire, XrayInfo
 
-SCHEMA_VERSION = "1.1"
+SCHEMA_VERSION = "1.2"  # 1.2: xray.doctor_check; Mass, Nodule, Lung Lesion never named
 LATER_YEAR = 5  # the explanation texts use the scenario values of this year
 
 
@@ -81,8 +81,18 @@ def build_result(q: Questionnaire, xray: XrayInfo | None = None) -> dict:
         },
         "scenarios": scenarios,
         "direction": directions,
-        "xray": (xray or XrayInfo()).model_dump(),
+        "xray": _xray_for_text(xray or XrayInfo()),
     }
+
+
+def _xray_for_text(xray: XrayInfo) -> dict:
+    """Drop the labels that are never named (schemas.NOT_NAMED); a flagged one becomes
+    "a doctor should look at the image"."""
+    xr = xray.model_dump()
+    xr["doctor_check"] = bool(xr["doctor_check"] or xr["flagged"])
+    xr["flagged"] = [k for k in xr["flagged"] if k not in NOT_NAMED]
+    xr["not_flagged"] = [k for k in xr["not_flagged"] if k not in NOT_NAMED]
+    return xr
 
 
 def allowed_markers(result: dict) -> dict[str, str]:
