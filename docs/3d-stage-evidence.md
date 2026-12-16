@@ -47,20 +47,29 @@ the US, so applying its numbers to Romanian users is an assumption to state as a
 ## 3. Pace
 
 * 26 % of COPDGene smokers rose by at least one Fleischner grade in 5 years, mostly by one
-  grade (Oh et al., Radiology 2022;304:672-679). Read as 0.26 grades per 5 years for the
-  cohort (slight underestimate).
+  grade (Oh et al., Radiology 2022;304:672-679; graded by a deep-learning model). Read as
+  0.26 grades per 5 years for the cohort (design choice).
 * Continuing smokers progress 2x faster than quitters. The factor comes from FEV1 decline
   in the Lung Health Study (62 vs 31 mL/year), not from CT, because published CT
   comparisons are distorted: smoking inflammation makes the lung look denser on CT, which
   hides emphysema in current smokers.
 * With 49 % current smokers in COPDGene: **continuing = 1 grade per 14.3 years,
   quitting = 1 grade per 28.7 years**.
-* The grade never goes down: lost lung tissue does not come back (Fletcher & Peto 1977).
+* The grade never goes down (design choice; Fletcher & Peto 1977 show that lost lung
+  function is not regained after quitting; they measured FEV1, not tissue).
+* No "increase" picture: no source gives a faster CT pace for smoking more, and a picture
+  identical to "continue" would read as "smoking more makes no difference".
 
 **Consequence:** version 1 moved 1 stage (= 5/3 grades) every 5 years when smoking, about
-6 times faster than the evidence. With version 2, a typical continuing smoker gains about
-half a grade in 7 years, and a quitter about a quarter. The picture changes slowly because
-emphysema changes slowly.
+5 times faster than the evidence (5/3 grades per 5 years vs 1 grade per 14.3 years = 4.8x).
+With version 2, a typical continuing smoker gains about half a grade in 7 years, and a quitter
+about a quarter. The picture changes slowly because emphysema changes slowly.
+
+Because the two pictures differ only a little, the viewer also shows (since 16 Dec 2026):
+* a note that a small difference does not mean smoking is harmless, that the risk numbers are
+  the main result, and that about 1 in 4 COPDGene participants progressed in 5 years (Oh 2022);
+* a warning when age or pack-years are outside the COPDGene range (`range_warning`);
+* the Romanian quit line 0800 878 673 (listed by WHO; `docs/source-check/02_similar_apps.md`).
 
 ## 4. Still to do
 

@@ -2,7 +2,7 @@
 
 Thesis: *Lung Health & Quit Coach* (UBB, licență). Contribution under comparison:
 (1) the LLM never writes numbers, it writes placeholders such as `{plco.display}` that code fills from a structured result;
-(2) a rule-based verifier checks every text (no stray digits or number words, correct time horizon and units, correct direction such as "quitting never raises risk", no forbidden phrases such as "safe", "no risk" or "you have cancer", no findings missing from the input; English and Romanian);
+(2) a rule-based verifier checks every text (no stray digits or number words, correct time horizon and units, correct direction such as "quitting never raises risk", no forbidden phrases such as "safe", "no risk" or "you have cancer", no findings missing from the input, no advice to skip a doctor or screening, and no reading of the risk as a risk of dying; rules for English and Romanian, but experiment E1 measures English only);
 (3) one retry, then a fixed template fallback.
 Experiments: verifier precision/recall on injected errors; error rates of Qwen3-4B (Ollama) and API LLMs with vs without the verifier; a user comprehension study vs template + icon array.
 
@@ -27,7 +27,7 @@ Experiments: verifier precision/recall on injected errors; error rates of Qwen3-
 - **Method:** Samples several responses to the same prompt and scores each sentence by how consistent it is with the other samples (BERTScore, QA, n-gram, NLI or prompting variants). Needs no external database and no access to token probabilities.
 - **Reported results:** The dataset is 238 GPT-3 WikiBio passages (1,908 sentences). Sentence-level AUC-PR for non-factual sentences was 93.42 for the Prompt variant and 92.50 for NLI, vs 83.21 for the grey-box GPT-3 avg(−log p) baseline and 72.96 for random. Passage-level Pearson correlation was 78.32 (Prompt) vs 57.04 (grey-box baseline).
 - **Similarity:** A post-hoc detector that flags bad sentences before they reach the user.
-- **Difference:** Probabilistic, costs N extra LLM calls, and gives only a score, not a reason. The thesis verifier is deterministic, costs no LLM calls, works on one sample and returns a named violation (e.g. `DIRECTION_ERROR`) that drives the retry.
+- **Difference:** Probabilistic, costs N extra LLM calls, and gives only a score, not a reason. The thesis verifier is deterministic, costs no LLM calls, works on one sample and returns a named violation (e.g. `R4_direction`) that drives the retry.
 - **Comparable thesis metric:** Detection precision/recall (and AUC-PR if a score is produced) on the injected-error set. SelfCheckGPT could also serve as a baseline detector on the same set.
 
 ### A3. Chain-of-Verification (CoVe)
